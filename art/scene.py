@@ -363,7 +363,8 @@ def chest():
     with at('chest_shut', **loc):
         with thing('+lid', (0, 0, h+.03)): lid()
     with at('chest_open', **loc):
-        with thing('+lid', (0, d/2+.02, h+.33), 0, rot=(rad(-72), 0, 0)): lid()
+        with thing('+lid', (0, .38, h+.05), 0, rot=(rad(-46), 0, 0)):
+            with thing('+lid2', (0, -.38, 0)): lid()
         box((w-.12, d-.1, .02), (0, 0, h+.028), mat('#2a1d35', 1), 0)
         blob([((x, y, h+.02), (.2, .16, .06)) for x in (-.4, -.1, .2, .42) for y in (-.18, .15)], mat('#8a5fc0', .95, noise=.1), voxel=.025)
     with at('bellows', **loc): bellows((-.28, -.05, h+.16), .95, (rad(35), 0, rad(18)))
@@ -443,7 +444,8 @@ def desk():
         with thing('+l', (0, .37, 1.52), 0, rot=(rad(100), 0, 0)): lid()
         box((.78, .58, .02), (0, -.02, 1.2), mat('#2a1d35', 1), 0)
         blob([((x, y-.02, 1.2), (.17, .14, .05)) for x in (-.22, 0, .22) for y in (-.13, .13)], mat('#e8c45a', .9, noise=.08), voxel=.02)
-    with at('bean', **BOX_LOC): bean((0, -.03, 1.33), .95)
+    with at('bean', **BOX_LOC):
+        with thing('+tilt', (0, 0, 1.31), 0, rot=(rad(-52), 0, 0)): bean((0, -.03, 0), 1.0)
 
 def bean(loc, s=1):
     with thing('+bean', loc, 0, s, rot=(0, 0, rad(20))):
@@ -524,7 +526,7 @@ def kitchen():
         lathe([(0, 0), (.12, 0), (.24, .05), (.23, .065), (0, .03)], (-.3, -.05, 2.06), CREAM)
         for x, c in ((-.5, '#c8456a'), (-.22, '#e0a24a'), (.5, '#6b3fa0')): lathe([(0, 0), (.1, 0), (.12, .1), (.11, .2), (.08, .24), (0, .24)], (x, .03, 2.64), mat(c, .4, coat=.4))
     with at('cauli', 'W', 1.72, .24): cauli((-.3, -.06, 2.13), .95)
-    with at('longhand', 'W', 1.72, .24): clockhand((.36, -.12, 2.13), 1, (rad(-75), rad(65), 0))
+    with at('longhand', 'W', 1.72, .24): clockhand((.3, -.1, 2.13), 1.0, (rad(-8), rad(14), 0))
     with at('ice', 'W', 1.72, .42, tag=False): ice((-.45, -.05, 1.36), 1, (0, 0, .3))
 
 def ice(loc, s=1, rot=(0, 0, 0)):

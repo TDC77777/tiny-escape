@@ -107,7 +107,7 @@ const VIEWS = {
       return L;
     },
     draw() {
-      pic('shelf'); if (F().drawer) { pic('shelf__open', ...xywh('shelf', 'open')); if (!S.got.crank) spr('shelf', 'crank', { dy: Math.sin(T * 3) * 4 }); }
+      pic('shelf'); if (F().drawer) { pic('shelf__open', ...xywh('shelf', 'open')); if (!S.got.crank) { const d = B('shelf', 'drawer'); cx.drawImage(img.item_crank, (d[0] + d[2]) / 2 - 120, d[1] - 96 + Math.sin(T * 3) * 6, 240, 240); } }
       for (let i = 0; i < 7; i++) { const u = X.up[i] || 0, on = X.seq.includes(i) || F().drawer && ANSWERS.bottles.includes(i); X.up[i] = u + ((on ? 1 : 0) - u) * .2; const b = rectOf('shelf', 'bottle' + i); if (on) { cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha *= .8 * u; cx.drawImage(PALE, (b[0] + b[2]) / 2 - 120, b[1] - 20, 240, 300); cx.restore(); } const q = X.puff['b' + i] || 0; spr('shelf', 'bottle' + i, { dy: -26 * u, sy: 1 + q * .12, sx: 1 - q * .08, rot: q * .1 * Math.sin(T * 30) }); }
     },
   },
@@ -136,7 +136,7 @@ const VIEWS = {
   },
   window: {
     spots() { const b = pt('window', 'bat'); return [{ id: 'pane', label: 'Window pane', b: B('window', 'pane'), act: pane }, { id: 'bat', label: 'Bat', c: b, r: 130, act: batTap(b) }, { id: 'boxlink', label: 'Purple box', b: B('window', 'box'), act: () => go('box') }]; },
-    draw() { pic('window'); sky(B('window', 'pane')); candleGlow(...pt('window', 'candle'), T, 3, 130); },
+    draw() { pic('window'); sky(B('window', 'pane')); spr('window', 'frame'); candleGlow(...pt('window', 'candle'), T, 3, 130); },
   },
   box: {
     spots() { if (F().star) { const b = rectOf('box', 'bean'), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; return [{ id: 'bean', label: S.got.bean ? 'Open box' : 'Moonbean', b: grow(b, 30), act: i => i ? wrong(i) : S.got.bean ? say('Nothing but gold velvet.') : take('bean', ...c, 'A moonbean! It’s smiling at you.') }]; } return [{ id: 'studs', label: 'Nine brass studs', b: B('box', 'lid'), act: i => i ? wrong(i) : say(F().fog ? 'Nine studs, three rows of three. Drag your finger from stud to stud, like the drawing on the window.' : 'Nine shiny studs, three rows of three. Drag from one to the next to draw a line. But draw what?') }]; },
@@ -175,7 +175,7 @@ const VIEWS = {
     draw() {
       pic('music'); if (F().toads) { pic('music__open', ...xywh('music', 'open')); if (!S.got.stinkcap) spr('music', 'stinkcap', { dy: -Math.abs(Math.sin(T * 2.5)) * 8 }); }
       if (F().crank) { const c = pt('music', 'crankc'); X.turn = (X.turn || 0) + (X.lit >= 0 ? .16 : 0); const k = Math.cos(X.turn), b = rectOf('music', 'crank'); cx.save(); cx.translate(0, c[1]); cx.scale(1, k); cx.translate(0, -c[1]); spr('music', 'crank'); cx.restore(); }
-      if (X.lit >= 0) { const g = pt('music', 'gem')[X.lit], a = Math.max(0, 1 - (T - X.litAt) * 1.7); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha *= a; cx.drawImage(PALE, g[0] - 130, g[1] - 130, 260, 260); cx.drawImage(HOTS[X.lit], g[0] - 190, g[1] - 190, 380, 380); cx.restore(); }
+      if (X.lit >= 0) { const g = pt('music', 'gem')[X.lit], a = Math.max(0, 1 - (T - X.litAt) * 1.7); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha *= a; cx.drawImage(HOTS[X.lit], g[0] - 170, g[1] - 170, 340, 340); cx.drawImage(PALE, g[0] - 34, g[1] - 34, 68, 68); cx.restore(); }
       for (let i = 0; i < 6; i++) { const p = X.puff[i] || 0; X.puff[i] = Math.max(0, p - .035); const br = Math.sin(T * 2 + i * 1.3) * .012; spr('music', 'toad' + i, { sx: 1 + p * .2 + br, sy: 1 + (p > .5 ? -.12 : .1) * p - br }); }
     },
   },
@@ -189,8 +189,8 @@ const VIEWS = {
   gusA: {
     spots() { const b = rectOf('gusA', 'sit'); if (!F().fed) return [{ id: 'gus', label: 'Gus the zombie', b, act: gusA }]; const h = rectOf('gusA', 'half'); return S.got.halfB ? [{ id: 'crate', label: 'Crate', b: grow(h, 90), act: i => i ? wrong(i) : say('Still warm.') }] : [{ id: 'halfB', label: 'Torn drawing', b: grow(h, 40), act: () => take('halfB', (h[0] + h[2]) / 2, (h[1] + h[3]) / 2, 'The other half of a drawing! Slightly squashed.') }]; },
     draw() {
-      pic('gusA'); if (F().fire) glow('gusA__glow', .8 + .1 * Math.sin(T * 8));
-      if (F().fed && !X.eat) { pic('gusA__gone', ...xywh('gusA', 'gone')); if (F().fire) glow('gusA__glow', .5); if (!S.got.halfB) spr('gusA', 'half', { dy: Math.sin(T * 3) * 4 }); }
+      const gone = F().fed && !X.eat; pic('gusA'); if (gone) pic('gusA__gone', ...xywh('gusA', 'gone')); if (F().fire) glow(gone ? 'gusA__glow2' : 'gusA__glow', .8 + .1 * Math.sin(T * 8));
+      if (gone) { if (!S.got.halfB) spr('gusA', 'half', { dy: Math.sin(T * 3) * 4 }); }
       else { const m = X.eat === 1 ? Math.abs(Math.sin(T * 13)) : 0, sh = X.eat === 2 ? Math.sin(T * 50) * 5 : 0; spr('gusA', X.eat ? 'eat' : 'sit', { sy: 1 + Math.sin(T * 1.7) * .007 - m * .02, dx: sh, rot: X.eat ? 0 : Math.sin(T * .9) * .006 }); if (X.eat === 1) { const q = pt('gusA', 'mouth'); cx.drawImage(img.item_cauli, q[0] - 70, q[1] - 20, 170, 170); } }
     },
   },
@@ -408,8 +408,8 @@ document.addEventListener('touchmove', e => { if (!e.target.closest('#bar, #boxi
 // ---------- drawing the room and the outside
 function drawRoom(i, dt) {
   const v = 'o' + i, f = F(), m = M(v), sw = (n, on) => on && m.swap[n] && pic(`${v}__${n}`, ...xywh(v, n)); pic(v);
-  sw('chest', f.chest); sw('basket', f.blanket); sw('drawer', f.drawer); sw('cup', f.cup); sw('box', f.star); sw('clock', f.clock); sw('music', f.toads); sw('jar', f.jar); if (f.fed) sw(S.got.halfB ? 'gone' : 'gus', 1);
-  if (f.fire) { glow(v + '__glow', .9 + .1 * Math.sin(T * 7) + .06 * Math.sin(T * 17)); if (m.vis.N) { const p = m.pt.fire; if (Math.random() < .5) flames(p[0], p[1], 26, 34); if (Math.random() < .06) { const b = m.pt.broth; add({ k: f.brewed ? PUFF : SMOKE, x: b[0], y: b[1] - 10, vy: -50, vx: R(-8, 8), r: 8, gr: 14, life: 2, a: .5 }); } } }
+  sw('chest', f.chest); sw('basket', f.blanket); sw('drawer', f.drawer); sw('cup', f.cup); sw('box', f.star); sw('clock', f.clock); sw('music', f.toads); sw('jar', f.jar); sw('ice', S.got.ice); if (f.fed) sw(S.got.halfB ? 'gone' : 'gus', 1);
+  if (f.fire) { glow(v + (f.fed ? '__glow2' : '__glow'), (m.vis.N ? .9 : .5) * (1 + .1 * Math.sin(T * 7) + .06 * Math.sin(T * 17))); if (m.vis.N) { const p = m.pt.fire; if (Math.random() < .5) flames(p[0], p[1], 26, 34); if (Math.random() < .06) { const b = m.pt.broth; add({ k: f.brewed ? PUFF : SMOKE, x: b[0], y: b[1] - 10, vy: -50, vx: R(-8, 8), r: 8, gr: 14, life: 2, a: .5 }); } } }
   const show = [m.vis.N, m.vis.N, m.vis.N, 1, 1]; m.pt.flames.forEach((q, k) => show[k] && candleGlow(...q, T, k, 46));
   const n = Math.floor(T * 60); if (n % 130 === 0) add({ k: 'txt', s: 'z', x: m.pt.witch[0] + 14, y: m.pt.witch[1] - 10, vx: 14, vy: -34, r: 34, c: '#e6dcff', life: 2 });
   if (f.fed && n % 400 === 90) gas(...m.pt.bum, { n: 4, power: 50, size: 14, dx: 0, dy: -1 });
@@ -453,7 +453,7 @@ function frame(now) {
 }
 function fit() {
   const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0, st = $('safe').getBoundingClientRect(), close = !!VIEWS[view], title = view === 'title', tall = innerHeight > innerWidth * 1.2;
-  resize(title ? st.top + innerHeight * (tall ? .2 : .1) : st.top + (tall ? 58 : 10), innerHeight - st.bottom + (title ? innerHeight * (tall ? .2 : .06) : close || view[0] === 'o' && view !== 'out' ? 84 : 20), close ? 1.05 : title || view === 'out' ? 1.12 : 1.13);
+  resize(title ? st.top + innerHeight * (tall ? .2 : .1) : st.top + (tall ? 58 : 10), innerHeight - st.bottom + (title ? innerHeight * (tall ? .2 : .06) : close || view[0] === 'o' && view !== 'out' ? 84 : 20), close ? 1.05 : title || view === 'out' ? 1.12 : 1.13, close || title || view === 'out' ? PH : 1120);
 }
 addEventListener('resize', () => { fit(); spots(); }); addEventListener('orientationchange', () => setTimeout(() => { fit(); spots(); }, 250));
 document.addEventListener('visibilitychange', () => { suspend(document.hidden); if (document.hidden && view !== 'title') save(); }); addEventListener('pagehide', () => { if (view !== 'title') save(); });
@@ -484,7 +484,7 @@ function paperPics() { // crayon drawing, torn in two
 }
 async function boot() {
   document.title = TITLE; fit(); const items = Object.keys(ITEMS).filter(i => !/half|drawing/.test(i)), names = ['out', 'out__open', 'fly', 'icon'];
-  for (const v in META) { if (v !== 'out') { names.push(v); if (META[v].glow) names.push(v + '__glow'); for (const k of ['cut', 'swap']) for (const n in META[v][k] || {}) names.push(`${v}__${n}`); } } for (let q = 0; q < 4; q++) for (let j = 1; j < 8; j++) names.push(`spin${q}${j}`); for (const i of items) names.push('item_' + i);
+  for (const v in META) { if (v !== 'out') { names.push(v); for (const n of ['glow', 'glow2']) if (META[v][n]) names.push(`${v}__${n}`); for (const k of ['cut', 'swap']) for (const n in META[v][k] || {}) names.push(`${v}__${n}`); } } for (let q = 0; q < 4; q++) for (let j = 1; j < 8; j++) names.push(`spin${q}${j}`); for (const i of items) names.push('item_' + i);
   try { await loadAll([...new Set(names)], p => { $('load').style.setProperty('--p', p); }); } catch (e) { $('load').outerHTML = '<button id="retry">Couldn’t load everything. Try again</button>'; $('retry').onclick = () => location.reload(); return; }
   for (const i of items) pics[i] = img['item_' + i].src; pics.gusicon = img.icon.src; pics.toad = img.music__toad3.src; paperPics(); img.gusB__g0.decode && await Promise.allSettled(['o0', 'o1', 'o2', 'o3'].map(n => img[n].decode()));
   const s = load(); if (s && s.seen.intro && !s.f.won) S = s; const cont = S.seen.intro; document.body.classList.add('ready'); $('play').textContent = cont ? 'Keep going' : 'Play'; if (cont) $('new').hidden = false;

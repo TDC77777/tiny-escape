@@ -18,7 +18,7 @@ for f in sorted(glob.glob(raw+'/*.png')):
         for s in (180, 192, 512): full.resize((s, s), Image.LANCZOS).save(f'{root}/icons/icon-{s}.png', optimize=True)
         m = bg.copy(); k = im.resize((800, 800), Image.LANCZOS); m.alpha_composite(k, (112, 224)); m.convert('RGB').resize((512, 512), Image.LANCZOS).save(root+'/icons/icon-maskable-512.png', optimize=True)
         save(im.resize((512, 512), Image.LANCZOS), 'icon'); continue
-    if part == 'glow': M[v]['glow'] = 1; b = Image.new('RGBA', im.size, (0, 0, 0, 255)); b.alpha_composite(im); save(b.convert('RGB'), n, 68); continue
+    if part in ('glow', 'glow2'): M[v][part] = 1; b = Image.new('RGBA', im.size, (0, 0, 0, 255)); b.alpha_composite(im); save(b.convert('RGB'), n, 68); continue
     if n.startswith('spin'): save(im, n, 66); continue
     if n.startswith('item_'): save(im.resize((320, 320), Image.LANCZOS), n, 86); continue
     if part and part in M.get(v, {}).get('swap', {}):

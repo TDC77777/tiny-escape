@@ -18,11 +18,11 @@ export function loadAll(names, onStep) {
   return Promise.all(Array.from({ length: 6 }, run));
 }
 
-export function resize(top, bottom, wide) {
+export function resize(top, bottom, wide, tall = PH) {   // tall: how much of the picture's height has to fit
   const w = innerWidth, h = innerHeight; cam.dpr = Math.min(devicePixelRatio || 1, w * h > 3e6 ? 1.5 : 2.5);
   if (cv.width !== Math.round(w * cam.dpr) || cv.height !== Math.round(h * cam.dpr)) { cv.width = Math.round(w * cam.dpr); cv.height = Math.round(h * cam.dpr); }
   cam.w = w; cam.h = h; const ah = h - top - bottom;
-  cam.s = Math.min(ah / PH, w / PW * wide); cam.ox = (w - PW * cam.s) / 2; cam.oy = top + (ah - PH * cam.s) / 2;
+  cam.s = Math.min(ah / tall, w / PW * wide); cam.ox = (w - PW * cam.s) / 2; cam.oy = top + (ah - PH * cam.s) / 2;
 }
 export const toPic = (x, y) => [(x - cam.ox) / cam.s, (y - cam.oy) / cam.s];
 export const toCss = (x, y) => [x * cam.s + cam.ox, y * cam.s + cam.oy];

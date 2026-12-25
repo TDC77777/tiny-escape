@@ -44,8 +44,8 @@ def swap(view, name, change, around, pad=26):
 def ghost(*things):
     for n in things:
         for o in st.th[n]: o.visible_camera = False
-def glow(name, scale=.5):
-    if ONLY and name+'__glow' not in ONLY: return
+def glow(name, scale=.5, part='__glow'):
+    if ONLY and name+part not in ONLY: return
     e = {n: l.data.energy for n, l in st.lights.items()}; bg = next(n for n in st.sc.world.node_tree.nodes if n.type == 'BACKGROUND'); s0 = bg.inputs[1].default_value
     for l in st.lights.values(): l.data.energy = 0
     st.lights['fire'].data.energy = 120; st.lights['fire2'].data.energy = 70; bg.inputs[1].default_value = 0
@@ -54,7 +54,7 @@ def glow(name, scale=.5):
         if not m.use_nodes: continue
         b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
         if b and b.inputs['Emission Strength'].default_value: em.append((b, b.inputs['Emission Strength'].default_value)); b.inputs['Emission Strength'].default_value = 0
-    st.res(k*scale, spp); full(name+'__glow'); st.res(k, spp)
+    st.res(k*scale, spp); full(name+part); st.res(k, spp)
     for n, v in e.items(): st.lights[n].data.energy = v
     for b, v in em: b.inputs['Emission Strength'].default_value = v
     bg.inputs[1].default_value = s0
@@ -89,7 +89,7 @@ def close(v):
         for n, z in (('icon', .47), ('dial', .23)): pts(v, **{n: [local('E', -1.75+j*.34, .5+.425, z) for j in (-1, 0, 1)]})
         pts(v, dialw=[local('E', -1.75-.0675, .5+.445, .315), local('E', -1.75+.0675, .5+.445, .145)], iconr=[local('E', -1.75, .5+.44, .47), local('E', -1.66, .5+.44, .47)])
     if v == 'basket': full(v); swap(v, 'off', ['blanket_off', '-blanket'], ['blanket_off', 'blanket']); cut(v, 'log', ['logitem'], ['blanket_off', '-blanket']); rects(v, basket=['basket', 'blanket'])
-    if v == 'window': full(v); rects(v, pane='pane', box='starbox'); pts(v, bat=local('S', -.6, .27, 3.6), candle=FLAMES[3])
+    if v == 'window': full(v); cut(v, 'frame', ['window']); rects(v, pane='pane', box='starbox'); pts(v, bat=local('S', -.6, .27, 3.6), candle=FLAMES[3])
     if v == 'box':
         full(v); swap(v, 'open', ['starlid_open', '-starlid'], ['starlid_open', 'starlid', 'starbox']); cut(v, 'bean', ['bean'], ['starlid_open', '-starlid']); rects(v, lid='starlid')
         pts(v, stud=[local('S', -1.0+(i-1)*.2, .5+.02-(1-j)*.18, 1.31) for j in range(3) for i in range(3)])
@@ -107,7 +107,7 @@ def close(v):
         ghost('witch_sleep', 'jar_lap'); full(v); cut(v, 'sleep', ['witch_sleep', 'jar_lap']); cut(v, 'empty', ['witch_sleep'], ['-jar_lap']); cut(v, 'giggle', ['witch_giggle'], ['-jar_lap', '-witch_sleep']); cut(v, 'jar', ['jar_lap']); glow(v)
         a = S.WITCH_RZ; L = lambda x, y, z: (S.WITCH_LOC[0]+x*cos(a)-y*sin(a), S.WITCH_LOC[1]+x*sin(a)+y*cos(a), z); pts(v, nose=L(-.03, -.42, 1.52), mouth=L(0, -.25, 1.43), bum=L(.25, .1, .55))
     if v == 'gusA':
-        ghost('gus_sit'); full(v); cut(v, 'sit', ['gus_sit']); cut(v, 'eat', ['gus_eat'], ['-gus_sit']); swap(v, 'gone', ['-gus_sit'], ['gus_sit']); cut(v, 'half', ['halfB'], ['-gus_sit']); glow(v)
+        ghost('gus_sit'); full(v); cut(v, 'sit', ['gus_sit']); cut(v, 'eat', ['gus_eat'], ['-gus_sit']); swap(v, 'gone', ['-gus_sit'], ['gus_sit']); cut(v, 'half', ['halfB'], ['-gus_sit']); glow(v); st.hide('gus_sit'); glow(v, part='__glow2')
         a = S.GUS_SIT[1]; L = lambda x, y, z: (S.GUS_SIT[0][0]+x*cos(a)-y*sin(a), S.GUS_SIT[0][1]+x*sin(a)+y*cos(a), z); pts(v, mouth=L(0, -.22, 1.17), bum=L(.1, .3, .55))
     if v == 'gusB':
         full(v)
@@ -144,13 +144,13 @@ def tapmap(v, step=12):
     return {'step': step, 'names': names, 'runs': [n for r in runs for n in r]}
 def over(i):
     v = f'o{i}'; st.over(i); full(v); glow(v)
-    M.setdefault(v, {})['tap'] = tapmap(v); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = tapmap(v); st.show('gus_sit'); st.hide('gus1')
+    M.setdefault(v, {})['tap'] = tapmap(v); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = tapmap(v); glow(v, part='__glow2'); st.show('gus_sit'); st.hide('gus1')
     hidden = {n for n, side in S.TAG.items() if n in st.th and not all(st.vis[c] for c in side)}
     for z, th in ZONES.items():
         th = [t for t in th if t not in hidden]
         if th: rects(v, **{z: th})
     pts(v, flames=[f if (n not in (0, 1, 2) or st.vis['N']) else None for n, f in enumerate(FLAMES)] if 0 else FLAMES, fire=(0, 2.6, .28), broth=(0, 2.48, 1.2), witch=(1.5, .6, 1.75), gus=(-1.25, .1, 1.7), gus2=(-.15, -.6, 1.9), bum=(-.35, -.6, .7))
-    M[v]['vis'] = st.vis
+    M[v]['vis'] = st.vis; swap(v, 'ice', ['-ice'], ['ice'], 12)
     swap(v, 'gus', ['gus1', '-gus_sit'], ['gus1', 'gus_sit'], 30); swap(v, 'gone', ['gus1', '-gus_sit', '-halfB'], ['gus1', 'gus_sit'], 30); swap(v, 'jar', ['-jar_lap'], ['jar_lap'], 12)
     swap(v, 'chest', ['chest_open', '-chest_shut'], ['chest_open', 'chest_shut']); swap(v, 'basket', ['blanket_off', '-blanket'], ['blanket_off', 'blanket'])
     swap(v, 'drawer', ['drawer_open', '-drawer_shut'], ['drawer_open', 'drawer_shut']); swap(v, 'cup', ['cup_open', '-cup_shut'], ['cup_open', 'cup_shut'])
