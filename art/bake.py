@@ -7,6 +7,9 @@ os.makedirs(out, exist_ok=True)
 st = Studio(items='items' in parts); st.res(k, spp)
 M = {}
 ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None   # ONLY=fire__spoon,... re-renders just those files
+PREV = {}
+for f in (f'{out}/meta-{parts[0]}.json',):
+    if ONLY and os.path.exists(f): PREV = json.load(open(f))
 def log(*a): print(*a, flush=True)
 def full(name):
     if ONLY and name not in ONLY: return
@@ -144,14 +147,14 @@ def tapmap(v, step=12):
     return {'step': step, 'names': names, 'runs': [n for r in runs for n in r]}
 def over(i):
     v = f'o{i}'; st.over(i); full(v); glow(v)
-    M.setdefault(v, {})['tap'] = tapmap(v); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = tapmap(v); glow(v, part='__glow2'); st.show('gus_sit'); st.hide('gus1')
+    old = PREV.get(v, {}); M.setdefault(v, {})['tap'] = old.get('tap') or tapmap(v); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = old.get('tap2') or tapmap(v); glow(v, part='__glow2'); st.show('gus_sit'); st.hide('gus1')
     hidden = {n for n, side in S.TAG.items() if n in st.th and not all(st.vis[c] for c in side)}
     for z, th in ZONES.items():
         th = [t for t in th if t not in hidden]
         if th: rects(v, **{z: th})
     pts(v, flames=[f if (n not in (0, 1, 2) or st.vis['N']) else None for n, f in enumerate(FLAMES)] if 0 else FLAMES, fire=(0, 2.6, .28), broth=(0, 2.48, 1.2), witch=(1.5, .6, 1.75), gus=(-1.25, .1, 1.7), gus2=(-.15, -.6, 1.9), bum=(-.35, -.6, .7))
     M[v]['vis'] = st.vis; swap(v, 'ice', ['-ice'], ['ice'], 12)
-    swap(v, 'gus', ['gus1', '-gus_sit'], ['gus1', 'gus_sit'], 30); swap(v, 'gone', ['gus1', '-gus_sit', '-halfB'], ['gus1', 'gus_sit'], 30); swap(v, 'jar', ['-jar_lap'], ['jar_lap'], 12)
+    swap(v, 'gus', ['gus1', '-gus_sit'], ['gus1', 'gus_sit'], 30); swap(v, 'gone', ['gus1', '-gus_sit', '-halfB'], ['gus1', 'gus_sit'], 30); [swap(v, n+'j', c+['-jar_lap'], ['gus1', 'gus_sit'], 30) for n, c in (('gus', ['gus1', '-gus_sit']), ('gone', ['gus1', '-gus_sit', '-halfB'])) if i in (0, 2)]; swap(v, 'jar', ['-jar_lap'], ['jar_lap'], 12)
     swap(v, 'chest', ['chest_open', '-chest_shut'], ['chest_open', 'chest_shut']); swap(v, 'basket', ['blanket_off', '-blanket'], ['blanket_off', 'blanket'])
     swap(v, 'drawer', ['drawer_open', '-drawer_shut'], ['drawer_open', 'drawer_shut']); swap(v, 'cup', ['cup_open', '-cup_shut'], ['cup_open', 'cup_shut'])
     swap(v, 'box', ['starlid_open', '-starlid'], ['starlid_open', 'starlid']); swap(v, 'clock', ['hatch_open', '-hatch_shut'], ['hatch_open', 'hatch_shut']); swap(v, 'music', ['tdrawer_open', '-tdrawer_shut'], ['tdrawer_open', 'tdrawer_shut'])

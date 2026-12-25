@@ -408,7 +408,8 @@ document.addEventListener('touchmove', e => { if (!e.target.closest('#bar, #boxi
 // ---------- drawing the room and the outside
 function drawRoom(i, dt) {
   const v = 'o' + i, f = F(), m = M(v), sw = (n, on) => on && m.swap[n] && pic(`${v}__${n}`, ...xywh(v, n)); pic(v);
-  sw('chest', f.chest); sw('basket', f.blanket); sw('drawer', f.drawer); sw('cup', f.cup); sw('box', f.star); sw('clock', f.clock); sw('music', f.toads); sw('jar', f.jar); sw('ice', S.got.ice); if (f.fed) sw(S.got.halfB ? 'gone' : 'gus', 1);
+  sw('chest', f.chest); sw('basket', f.blanket); sw('drawer', f.drawer); sw('cup', f.cup); sw('box', f.star); sw('clock', f.clock); sw('music', f.toads); sw('jar', f.jar);
+  if (f.fed) { const n = S.got.halfB ? 'gone' : 'gus'; sw(f.jar && m.swap[n + 'j'] ? n + 'j' : n, 1); } sw('ice', S.got.ice);
   if (f.fire) { glow(v + (f.fed ? '__glow2' : '__glow'), (m.vis.N ? .9 : .5) * (1 + .1 * Math.sin(T * 7) + .06 * Math.sin(T * 17))); if (m.vis.N) { const p = m.pt.fire; if (Math.random() < .5) flames(p[0], p[1], 26, 34); if (Math.random() < .06) { const b = m.pt.broth; add({ k: f.brewed ? PUFF : SMOKE, x: b[0], y: b[1] - 10, vy: -50, vx: R(-8, 8), r: 8, gr: 14, life: 2, a: .5 }); } } }
   const show = [m.vis.N, m.vis.N, m.vis.N, 1, 1]; m.pt.flames.forEach((q, k) => show[k] && candleGlow(...q, T, k, 46));
   const n = Math.floor(T * 60); if (n % 130 === 0) add({ k: 'txt', s: 'z', x: m.pt.witch[0] + 14, y: m.pt.witch[1] - 10, vx: 14, vy: -34, r: 34, c: '#e6dcff', life: 2 });
@@ -453,7 +454,7 @@ function frame(now) {
 }
 function fit() {
   const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0, st = $('safe').getBoundingClientRect(), close = !!VIEWS[view], title = view === 'title', tall = innerHeight > innerWidth * 1.2;
-  if (view === 'out') { const c = $('win'), on = c.classList.contains('on') && tall; return resize(st.top + 8, on ? c.offsetHeight + 34 : 20, 1.12, 1080); }
+  if (view === 'out') { const c = $('win'), on = c.classList.contains('on') && tall; resize(st.top + 8, on ? c.offsetHeight + 34 : 20, 1.12, tall ? 1080 : 1240); if (!tall && c.classList.contains('on')) cam.ox -= Math.min(cam.ox, c.offsetWidth * .55); return; }
   resize(title ? st.top + innerHeight * (tall ? .2 : .1) : st.top + (tall ? 58 : 10), innerHeight - st.bottom + (title ? innerHeight * (tall ? .2 : .06) : close || view[0] === 'o' && view !== 'out' ? 84 : 20), close ? 1.05 : title || view === 'out' ? 1.12 : 1.13, close || title || view === 'out' ? PH : 1120);
 }
 addEventListener('resize', () => { fit(); spots(); }); addEventListener('orientationchange', () => setTimeout(() => { fit(); spots(); }, 250));
