@@ -11,6 +11,7 @@ title.draw = drawOut;
 
 // ---------- the list of rooms
 function rooms() {
+  if (self.tootStale) { try { sessionStorage.setItem('toot-list', '1'); } catch { } return location.reload(); }   // a new version is waiting (pwa.js)
   const b = best(), L = $('list'); L.textContent = '';
   ROOMS.forEach((r, i) => {
     const s = peekSave(r), going = s && s.seen.intro && !s.f.won, e = document.createElement('button'); e.className = 'room' + (b[r.id] ? ' done' : ''); e.dataset.id = r.id;
@@ -46,6 +47,7 @@ async function boot() {
   pics.gusicon = img['@icon'].src; document.body.classList.add('ready');
   $('play').onclick = () => { unlock(); sfx.pop(); fart('small'); rooms(); }; $('unroom').onclick = () => { sfx.tap(); closeRooms(); }; $('back').onclick = back; $('hint').onclick = () => { unlock(); askHint(); }; $('menu').onclick = $('menu2').onclick = () => { unlock(); if (!busy) menu(); }; $('mute').onclick = () => { unlock(); mute(!muted()); };
   $('left').onclick = () => { unlock(); turn(-1); }; $('right').onclick = () => { unlock(); turn(1); }; $('x').onclick = closeBox; $('veil').onclick = e => { if (e.target === $('veil')) closeBox(); }; document.body.classList.toggle('muted', muted()); setMuted(muted()); chrome();
+  try { if (sessionStorage.getItem('toot-list')) { sessionStorage.removeItem('toot-list'); rooms(); } } catch { }
 }
 begin(); boot();
 // Used by tests/ only.
