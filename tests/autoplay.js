@@ -11,7 +11,7 @@ const until = async (fn, ms = 15000, what = '') => { const t = performance.now()
 const idle = () => until(() => !G().busy, 20000, 'idle');
 const ev = (t, x, y, el) => { const w = f.contentWindow; (el || D().getElementById('stage')).dispatchEvent(new w.PointerEvent(t, { clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })); };
 async function tapAt(x, y) { ev('pointerdown', x, y); await wait(30); ev('pointerup', x, y); await wait(60); }
-const spot = id => G().HS.find(h => h.id === id), mid = h => { const b = h.c ? null : h.box; return h.c || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
+const spot = id => G().HS.find(h => h.id === id), mid = h => { const b = h.c || h.at ? null : h.box; return h.at || h.c || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
 async function tap(id, dx = 0, dy = 0) { await idle(); const h = spot(id); if (!h) throw new Error(`no hot spot "${id}" in ${G().view}: ` + G().HS.map(h => h.id)); const c = mid(h), [x, y] = G().toCss(c[0] + dx, c[1] + dy); if (x < 0 || y < 0 || x > W || y > H) { bad++; log(`  FAIL  ${id} is off screen at ${x | 0},${y | 0}`); } await tapAt(x, y); await idle(); }
 async function hold(i) { await idle(); if (G().sel === i) return; const e = D().querySelector(`.slot[data-i="${i}"]`); if (!e) throw new Error('not carrying ' + i + ': ' + S().inv); e.click(); await wait(40); }
 const use = async (i, id) => { await hold(i); await tap(id); };

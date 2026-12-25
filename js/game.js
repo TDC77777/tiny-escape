@@ -346,13 +346,28 @@ function turn(d) { if (busy || trans || spin || !/^o\d$/.test(view)) return; sfx
 let HS = [];
 function spots() {
   if (view === 'title') HS = []; else if (view === 'out') HS = [{ id: 'hut', label: 'The hut', b: [120, 260, 960, 1150], act: () => { if (busy && !F().won) return; X.end.hop = 1; const c = Math.random() < .5; toot(...pt('out', c ? 'chimney' : 'door'), { n: 14, dx: c ? 0 : .9, dy: c ? -1 : 0, power: 300, size: 50 }, Math.random() < .25 ? 'big' : 'small'); } }];
-  else if (view[0] === 'o') { const m = M(view); HS = Z().filter(z => m.rect[z[0]]).map(([k, label, v]) => ({ id: k, label, b: m.rect[k], act: () => k === 'book' ? book() : go(v || k) })); }
+  else if (view[0] === 'o') { const t = tapMap(view, F().fed); HS = Z().filter(z => t.at[z[0]]).map(([k, label, v]) => ({ id: k, label, b: t.at[k].b, at: t.at[k].c, act: () => k === 'book' ? book() : go(v || k) })); }
   else HS = VIEWS[view].spots();
   const L = $('hot'); L.textContent = '';
   for (const h of HS) { const b = h.b || [h.c[0] - h.r, h.c[1] - h.r, h.c[0] + h.r, h.c[1] + h.r]; h.box = b; const e = document.createElement('button'), [x, y] = toCss(b[0], b[1]); e.style.cssText = `left:${x}px;top:${y}px;width:${(b[2] - b[0]) * cam.s}px;height:${(b[3] - b[1]) * cam.s}px`; e.setAttribute('aria-label', h.label); e.dataset.id = h.id; e.onclick = ev => { if (ev.detail === 0) { unlock(); fire(h); } }; L.append(e); }
 }
 function fire(h) { if (busy || trans || spin) return; hush(); h.act(sel); }
+// In the room view, what you tap is what you see: art/bake.py shot a ray through every spot to find out what is there.
+const maps = {};
+function tapMap(v, fed) {
+  const id = v + (fed ? 'b' : 'a'); if (maps[id]) return maps[id];
+  const { step, names, runs } = M(v)[fed ? 'tap2' : 'tap'], w = Math.floor(PW / step), h = Math.floor(PH / step), g = new Uint8Array(w * h), at = {}; let n = 0;
+  for (let i = 0; i < runs.length; i += 2) { g.fill(runs[i], n, n + runs[i + 1]); n += runs[i + 1]; }
+  names.forEach((z, k) => { const c = []; for (let i = 0; i < g.length; i++) if (g[i] === k + 1) c.push([(i % w + .5) * step, (Math.floor(i / w) + .5) * step]); if (c.length < 5) return; const mx = c.reduce((a, p) => a + p[0], 0) / c.length, my = c.reduce((a, p) => a + p[1], 0) / c.length, xs = c.map(p => p[0]), ys = c.map(p => p[1]); at[z] = { b: [Math.min(...xs) - step, Math.min(...ys) - step, Math.max(...xs) + step, Math.max(...ys) + step], c: c.reduce((a, p) => Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? p : a) }; });
+  return maps[id] = { step, w, h, g, names, at };
+}
+function pickRoom(x, y) {
+  const t = tapMap(view, F().fed), r = Math.ceil(24 / cam.s / t.step), cx0 = Math.floor(x / t.step), cy0 = Math.floor(y / t.step); let best = null, bd = 1e9;
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const a = cx0 + i, b = cy0 + j; if (a < 0 || b < 0 || a >= t.w || b >= t.h) continue; const k = t.g[b * t.w + a]; if (!k) continue; const d = Math.hypot(i, j); if (d < bd && d <= r) { const h = HS.find(q => q.id === t.names[k - 1]); if (h) { bd = d; best = h; } } }
+  return best;
+}
 function pick(x, y) {
+  if (view[0] === 'o' && view !== 'out') return pickRoom(x, y);
   let best = null, bs = 1e9; const near = 26 / cam.s;
   for (const h of HS) { const b = h.box, dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]), d = Math.hypot(dx, dy); if (d > near) continue; const c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], area = Math.sqrt((b[2] - b[0]) * (b[3] - b[1])); const s = d * 8 + area + (h.c && d === 0 ? -60 : 0) + Math.hypot(x - c[0], y - c[1]) * .35; if (s < bs) { bs = s; best = h; } }
   return best;
@@ -398,7 +413,7 @@ function drawRoom(i, dt) {
   const show = [m.vis.N, m.vis.N, m.vis.N, 1, 1]; m.pt.flames.forEach((q, k) => show[k] && candleGlow(...q, T, k, 46));
   const n = Math.floor(T * 60); if (n % 130 === 0) add({ k: 'txt', s: 'z', x: m.pt.witch[0] + 14, y: m.pt.witch[1] - 10, vx: 14, vy: -34, r: 34, c: '#e6dcff', life: 2 });
   if (f.fed && n % 400 === 90) gas(...m.pt.bum, { n: 4, power: 50, size: 14, dx: 0, dy: -1 });
-  if (X.show > T || (!S.seen.tap && T - X.t0 > 2.5)) { const a = .5 + .5 * Math.sin(T * 6); for (const h of HS) { const b = h.box; if (!b) continue; cx.save(); cx.globalAlpha *= .35 + .55 * a; cx.fillStyle = '#fff3a8'; cx.strokeStyle = '#3a2350'; cx.lineWidth = 5; starPath(cx, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 20 + 6 * a, T); cx.stroke(); cx.fill(); cx.restore(); } }
+  if (X.show > T || (!S.seen.tap && T - X.t0 > 2.5)) { const a = .5 + .5 * Math.sin(T * 6); for (const h of HS) { if (!h.at) continue; const b = [...h.at, ...h.at]; cx.save(); cx.globalAlpha *= .35 + .55 * a; cx.fillStyle = '#fff3a8'; cx.strokeStyle = '#3a2350'; cx.lineWidth = 5; starPath(cx, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 20 + 6 * a, T); cx.stroke(); cx.fill(); cx.restore(); } }
 }
 function drawOut() {
   const e = X.end || { hop: 0 }; e.hop = Math.max(0, (e.hop || 0) - .035); const h = Math.sin(e.hop * Math.PI) * 34, won = view === 'out', bob = Math.sin(T * 1.1) * 5; cx.save(); cx.translate(0, -h + bob); const sq = 1 + (h ? .02 : 0); pic('out'); if (won) pic('out__open', ...xywh('out', 'open')); cx.restore();
@@ -414,7 +429,7 @@ let skyC;
 function backdrop() {
   const w = cam.w, h = cam.h, k = cam.dpr; cx.setTransform(k, 0, 0, k, 0, 0); if (!skyC || skyC.w !== w || skyC.h !== h) { skyC = cx.createLinearGradient(0, 0, 0, h); skyC.w = w; skyC.h = h; skyC.addColorStop(0, '#1a1140'); skyC.addColorStop(.5, '#43246f'); skyC.addColorStop(1, '#241238'); } cx.fillStyle = skyC; cx.fillRect(0, 0, w, h);
   for (const [a, b, r, p] of SK) { cx.globalAlpha = .4 + .4 * Math.sin(T * 1.3 + p); cx.fillStyle = '#fff4d6'; cx.beginPath(); cx.arc(a * w, b * h * .75, r, 0, 7); cx.fill(); }
-  cx.globalAlpha = 1; const mr = Math.min(w * .19, h * .13), mx = Math.min(w * .78, w / 2 + h * .32), my = Math.max(h * .2, 120); cx.drawImage(PALE, mx - mr * 2.6, my - mr * 2.6, mr * 5.2, mr * 5.2); cx.fillStyle = '#f7efc9'; cx.beginPath(); cx.arc(mx, my, mr, 0, 7); cx.fill(); cx.fillStyle = 'rgba(214,200,150,.5)'; for (const [a, b, r] of [[-.35, -.2, .2], [.3, .25, .26], [.1, -.45, .12], [-.2, .45, .14]]) { cx.beginPath(); cx.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1; const mr = Math.min(w * .17, h * .11), mx = Math.min(w * .8, w / 2 + h * .42), my = view === 'title' || w > h ? h * .27 : Math.max(h * .16, 120); cx.drawImage(PALE, mx - mr * 2.6, my - mr * 2.6, mr * 5.2, mr * 5.2); cx.fillStyle = '#f7efc9'; cx.beginPath(); cx.arc(mx, my, mr, 0, 7); cx.fill(); cx.fillStyle = 'rgba(214,200,150,.5)'; for (const [a, b, r] of [[-.35, -.2, .2], [.3, .25, .26], [.1, -.45, .12], [-.2, .45, .14]]) { cx.beginPath(); cx.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); cx.fill(); }
   cx.fillStyle = '#1b0f36'; for (const [o, y, s, p] of BATS) { const x = ((o + T * s * .5) % 1.2 - .1) * w, yy = y * h + Math.sin(T * 1.6 + p) * 14 + h * .03, f = Math.sin(T * 11 + p) * 5, z = Math.min(w, 700) * .014; cx.beginPath(); cx.moveTo(x, yy + z * .5); cx.quadraticCurveTo(x - z, yy - z * .3, x - z * 2.4, yy - f); cx.quadraticCurveTo(x - z * 1.2, yy - z * 1.2 - f * .3, x, yy - z * .5); cx.quadraticCurveTo(x + z * 1.2, yy - z * 1.2 - f * .3, x + z * 2.4, yy - f); cx.quadraticCurveTo(x + z, yy - z * .3, x, yy + z * .5); cx.fill(); }
 }
 function drawView(v, dt) {

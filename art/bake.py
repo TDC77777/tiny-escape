@@ -6,12 +6,16 @@ out, k, spp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]); parts = sys.arg
 os.makedirs(out, exist_ok=True)
 st = Studio(items='items' in parts); st.res(k, spp)
 M = {}
+ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None   # ONLY=fire__spoon,... re-renders just those files
 def log(*a): print(*a, flush=True)
-def full(name): t = time.time(); st.render(f'{out}/{name}.png'); log(name, round(time.time()-t, 1))
+def full(name):
+    if ONLY and name not in ONLY: return
+    t = time.time(); st.render(f'{out}/{name}.png'); log(name, round(time.time()-t, 1))
 def crop(name, things, pad=14, spp2=None):
     """Render only the rectangle around some things. The rectangle goes into the meta file."""
     b = st.bbox(things, pad); b = [int(b[0]), int(b[1]), int(b[2]+1), int(b[3]+1)]
     if b[2]-b[0] < 8 or b[3]-b[1] < 8: return None
+    if ONLY and name not in ONLY: return b
     t = time.time(); st.render(f'{out}/{name}.png', [v*k for v in b]); log(' ', name, round(time.time()-t, 1)); return b
 def cut(view, name, things, before=()):
     """Cut-out: only `things` are visible, everything else masks them, and all the light stays."""
@@ -20,7 +24,10 @@ def cut(view, name, things, before=()):
     for n in before: st.show(n[1:], on=False) if n[0] == '-' else st.show(n)
     for n, os_ in st.th.items():
         for o in os_: o.is_holdout = n not in things
+    seen = {o: o.visible_camera for n in things for o in st.th[n]}
+    for o in seen: o.visible_camera = True      # base pictures keep only its shadow
     b = crop(f'{view}__{name}', things, 10)
+    for o, was in seen.items(): o.visible_camera = was
     for n, os_ in st.th.items():
         for o in os_: o.is_holdout = False; o.hide_render = not vis[n]
     if b: M.setdefault(view, {}).setdefault('cut', {})[name] = b
@@ -38,6 +45,7 @@ def ghost(*things):
     for n in things:
         for o in st.th[n]: o.visible_camera = False
 def glow(name, scale=.5):
+    if ONLY and name+'__glow' not in ONLY: return
     e = {n: l.data.energy for n, l in st.lights.items()}; bg = next(n for n in st.sc.world.node_tree.nodes if n.type == 'BACKGROUND'); s0 = bg.inputs[1].default_value
     for l in st.lights.values(): l.data.energy = 0
     st.lights['fire'].data.energy = 120; st.lights['fire2'].data.energy = 70; bg.inputs[1].default_value = 0
@@ -109,8 +117,34 @@ def close(v):
 ZONES = {'fire': ['cauldron', 'fireplace'], 'shelf': ['shelf'], 'door': ['door'], 'pegs': ['pegs'], 'chest': ['chest', 'chest_shut'], 'basket': ['basket', 'blanket'], 'window': ['window'], 'box': ['starbox', 'starlid'],
          'clock': ['clock'], 'cup': ['cupboard'], 'counter': ['counter', 'ice'], 'music': ['toadstand', 'toad0', 'toad5'], 'mbox': ['musicbox'], 'witch': ['witch_sleep'], 'gus': ['gus_sit'], 'gus2': ['gus1'], 'book': ['lectern'],
          'bats': ['door']}
+OWNER = {'broth': 'fire', 'spoon': 'fire', 'ash': 'fire', 'fireplace': 'fire', 'cauldron': 'fire', 'drawer_shut': 'shelf', 'doorframe': 'door', 'door': 'door', 'mat': 'door', 'pegs': 'pegs', 'feather': 'pegs',
+         'pane': 'window', 'window': 'window', 'desk': 'box', 'starbox': 'box', 'starlid': 'box', 'hatch_shut': 'clock', 'clock': 'clock', 'cupboard': 'cup', 'cup_shut': 'cup', 'counter': 'counter', 'ice': 'counter',
+         'toadstand': 'music', 'tdrawer_shut': 'music', 'musicbox': 'mbox', 'witch_sleep': 'witch', 'jar_lap': 'witch', 'chair': 'witch', 'gus_sit': 'gus', 'crate': 'gus', 'halfB': 'gus', 'gus1': 'gus2', 'lectern': 'book',
+         'chest': 'chest', 'chest_shut': 'chest', 'basket': 'basket', 'blanket': 'basket', 'twigs': 'basket', 'shelf': 'shelf'}
+def tapmap(v, step=12):
+    """Which zone is really visible at each spot, found by shooting rays. Stored run-length encoded."""
+    own = {}
+    for n, os_ in st.th.items():
+        z = OWNER.get(n) or ('shelf' if n.startswith('bottle') else 'music' if n.startswith('toad') else 'face' if 0 else 'door' if n.startswith('face_') else '')
+        for o in os_: own[o.name] = (z, o)
+    dg = bpy.context.evaluated_depsgraph_get(); cam = st.cam; mw = cam.matrix_world; fr = [mw @ c for c in cam.data.view_frame(scene=st.sc)]   # top right, bottom right, bottom left, top left
+    O = mw.translation; names = []; runs = []
+    for y in range(step//2, HT, step):
+        for x in range(step//2, W, step):
+            p = fr[3].lerp(fr[0], x/W).lerp(fr[2].lerp(fr[1], x/W), y/HT); d = (p-O).normalized(); o0 = O; z = ''
+            for _ in range(40):
+                hit, loc, nrm, idx, ob, mx = st.sc.ray_cast(dg, o0, d)
+                if not hit: break
+                q = own.get(ob.name)
+                if q and not q[1].hide_render: z = q[0]; break
+                o0 = loc+d*.002
+            c = 0 if not z else names.index(z)+1 if z in names else (names.append(z) or len(names))
+            if runs and runs[-1][0] == c: runs[-1][1] += 1
+            else: runs.append([c, 1])
+    return {'step': step, 'names': names, 'runs': [n for r in runs for n in r]}
 def over(i):
     v = f'o{i}'; st.over(i); full(v); glow(v)
+    M.setdefault(v, {})['tap'] = tapmap(v); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = tapmap(v); st.show('gus_sit'); st.hide('gus1')
     hidden = {n for n, side in S.TAG.items() if n in st.th and not all(st.vis[c] for c in side)}
     for z, th in ZONES.items():
         th = [t for t in th if t not in hidden]
@@ -127,7 +161,7 @@ for p in parts:
     elif p[0] == 'o' and p[1:].isdigit(): over(int(p[1:]))
     elif p.startswith('spin'):
         st.res(k*.5, 10)
-        for q in range(4):
+        for q in range(0 if ONLY else 4):
             for j in range(1, 8): st.base(); st.aim((0, 0, 1.25), 45+90*q+90*j/8, 33, 10.3, 90); full(f'spin{q}{j}')
         st.res(k, spp)
     elif p == 'items':

@@ -42,7 +42,7 @@ img { -webkit-user-drag: none; }
 h1 { margin: 0; font-weight: 900; }
 #title h1 { font-size: min(17.500vw, 11vh, 118px); line-height: .84; letter-spacing: -.030em; color: var(--slime); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; text-shadow: 0 .075em 0 var(--ink); }
 #title h1 span { display: block; transform: rotate(-4deg) translateX(-.250em); } #title h1 span:last-child { transform: rotate(3deg) translateX(.060em); color: var(--pump); } #title h1 i { position: absolute; font-style: normal; font-size: .62em; color: var(--cream); transform: translate(1.350em, -.95em) rotate(10deg); }
-#title > p { margin: 12px 0 0; font-weight: 800; font-size: 18px; }
+#title > p { margin: 14px 0 0; padding: 5px 16px; border-radius: 16px; background: rgba(47, 29, 77, .8); font-weight: 800; font-size: 18px; }
 .go { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 64px; }
 #play, #boxin button, #win button, #retry { min-height: 56px; padding: 12px 34px; border-radius: 28px; background: var(--slime); color: var(--ink); font-weight: 900; font-size: 21px; box-shadow: 0 6px 0 var(--slime-d); transition: transform .1s, box-shadow .1s; pointer-events: auto; }
 #play:active, #boxin button:active, #win button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--slime-d); }
