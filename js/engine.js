@@ -140,6 +140,7 @@ function pick(x, y) {
 
 // ---------- touch and mouse. A view can catch a drag: down(p) returns { move(p, moved), up(p, moved) } and up returns true if it used it.
 const stageEl = $('stage'); let G = null, drag = null;
+export let tapped = [0, 0];   // where the last tap landed, in picture units
 export const near = (L, p, r) => { let b = -1, bd = r; L.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; b = i; } }); return b; };
 stageEl.addEventListener('pointerdown', e => {
   if (G || (e.button && e.pointerType === 'mouse')) return; unlock(); const p = toPic(e.clientX, e.clientY); G = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), p, mv: 0 }; try { stageEl.setPointerCapture(e.pointerId); } catch { }
@@ -155,7 +156,7 @@ function up(e) {
   if (drag) { const d = drag; drag = null; if (d.up && d.up(p, g.mv)) return; }
   if (spin && spin.live) { const v = (e.clientX - g.x) / Math.max(1, performance.now() - g.t), q = az * 8; let to = Math.round(spin.p / 8) * 8; if (to === q && Math.abs(v) > .25 && Math.abs(spin.p - q) > .6) to = q + (v < 0 ? 8 : -8); spin = { p: spin.p, to }; return; }
   if (e.type === 'pointercancel' || g.mv > 14 || busy || trans || spin) return;
-  const h = pick(...p); if (h) return fire(h); const close = room && room.views[view];
+  tapped = p; const h = pick(...p); if (h) return fire(h); const close = room && room.views[view];
   if (close && (p[1] < 0 || p[1] > PH || p[0] < 0 || p[0] > PW)) return back(); if (sel) { sel = null; bar(); } else if (close) hush();
 }
 stageEl.addEventListener('pointerup', up); stageEl.addEventListener('pointercancel', up);
@@ -211,7 +212,8 @@ export async function openRoom(r, onStep) {
   const me = ++loading, items = Object.keys(r.items).filter(i => !(r.paper || []).includes(i)), names = [...(r.extra || [])];
   for (const v in r.meta) if (v !== 'out' || r.base !== 'art/') { names.push(v); for (const n of ['glow', 'glow2']) if (r.meta[v][n]) names.push(`${v}__${n}`); for (const k of ['cut', 'swap']) for (const n in r.meta[v][k] || {}) names.push(`${v}__${n}`); }
   for (let q = 0; q < 4; q++) for (let j = 1; j < 8; j++) names.push(`spin${q}${j}`); for (const i of items) names.push('item_' + i);
-  const got = await loadAll([...new Set(names)], onStep, r.base); if (me !== loading) return false;
+  const gang = (r.cast || []).filter(n => !img['cast_' + n]), all = names.length + gang.length; let a = 0, b = 0; const tell = () => onStep && onStep((a * gang.length + b * names.length) / all);
+  const [folk, got] = await Promise.all([loadAll(gang, p => { a = p; tell(); }, 'art/cast/'), loadAll([...new Set(names)], p => { b = p; tell(); }, r.base)]); for (const n in folk) img['cast_' + n] = folk[n]; if (me !== loading) return false;
   if (room) for (const n of room.loaded || []) delete img[n];
   Object.assign(img, got); r.loaded = Object.keys(got); room = r; maps = {}; setMeta(r.meta); for (const k in pics) if (k !== 'gusicon') delete pics[k]; for (const i of items) pics[i] = img['item_' + i].src; r.pictures && r.pictures(); pics.hint = pics.hint || pics.gusicon;
   await Promise.allSettled(['o0', 'o1', 'o2', 'o3'].map(n => img[n].decode())); return me === loading;
