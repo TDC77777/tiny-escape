@@ -21,6 +21,7 @@ for f in sorted(glob.glob(raw+'/*.png')):
         save(im.resize((512, 512), Image.LANCZOS), 'icon'); continue
     if part in ('glow', 'glow2'): M[v][part] = 1; b = Image.new('RGBA', im.size, (0, 0, 0, 255)); b.alpha_composite(im); save(b.convert('RGB'), n, 68); continue
     if n.startswith('spin'): save(im, n, 66); continue
+    if n.startswith('item_x_'): save(im.resize((640, 640), Image.LANCZOS), n, 86); continue
     if n.startswith('item_'): save(im.resize((320, 320), Image.LANCZOS), n, 86); continue
     if part and part in M.get(v, {}).get('swap', {}):
         a = np.array(im if v[0] == 'o' or v == 'out' else flat(im).convert('RGBA')).astype(float); h, w = a.shape[:2]; e = max(3, int(min(h, w)*.05)); b = M[v]['swap'][part]

@@ -4,4 +4,5 @@ export const ROOMS = [
   { id: 'loo', name: 'The Loo of Doom', open: () => import('./loo.js') },
   { id: 'crypt', name: 'Rest in Peas', open: () => import('./crypt.js') },
   { id: 'green', name: 'The Greenhouse Effect', open: () => import('./green.js') },
+  { id: 'diner', name: 'Beans & Screams', open: () => import('./diner.js') },
 ];

@@ -127,8 +127,10 @@ def wall_panels(cols, top, trim, cut=1.5, bands=()):
             for (x0, x1) in spans(z-.02, .04, holes): box((x1-x0, .22, .05), ((x0+x1)/2, .08, z), tr, .015)
     return f
 def wall_wood(cols, rows=9, upright=False):
-    ms = [mat(c, .65, wood=.18) for c in cols]
+    ms = [mat(c, .65, wood=.18) for c in cols]; MB = mat('#2f1f22', .95)
     def f(s, holes):
+        for (x0, x1) in spans(0, .1, holes): box((x1-x0, .06, WH-.02), ((x0+x1)/2, .16, WH/2), MB, 0)      # dark behind the gaps
+        for x0, x1, lo, hi in holes: box((x1-x0, .06, WH-hi-.02), ((x0+x1)/2, .16, (WH+hi)/2), MB, 0)
         if upright:
             n = 16; w = (2*H+.2)/n
             for i in range(n):
