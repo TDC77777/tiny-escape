@@ -1,5 +1,5 @@
 // Made by tools/stamp.mjs. Do not edit sw.js by hand.
-const VERSION = '0e6b5957fb9c', CACHE = 'toot-' + VERSION;
+const VERSION = '1e83aeb302ad', CACHE = 'toot-' + VERSION;
 const FILES = ["./",
   "art/basket.webp",
   "art/basket__log.webp",

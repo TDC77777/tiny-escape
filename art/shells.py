@@ -97,11 +97,12 @@ def wall_stone(cols, moss='#5f8a4a', seed=5):
     return f
 def wall_glass(frame, pane, brick='#b0674a', low=.9):
     """Greenhouse: a low brick wall with tall panes on top."""
-    F, P, Bk, B2 = mat(frame, .4, coat=.3), mat(pane, .1, coat=.6), mat(brick, .85, noise=.15), mat('#9a5540', .85, noise=.15)
+    F, P, Bk, B2 = mat(frame, .4, coat=.3), mat(pane, .1, coat=.6), mat(brick, .85, noise=.15), mat('#9a5540', .85, noise=.15); MB = mat('#5a4038', .95)
     def f(s, holes):
         rows = 4; h = low/rows
         for i in range(rows):
             for (x0, x1) in spans(i*h, h, holes):
+                box((x1-x0, .1, h+.005), ((x0+x1)/2, .1, h*(i+.5)), MB, 0)
                 k = max(1, round((x1-x0)/.42)); w = (x1-x0)/k
                 for j in range(k): box((w-.02, .2, h-.02), (x0+w*(j+.5), .1, h*(i+.5)), R.choice([Bk, B2, Bk]), .02)
         for (x0, x1) in spans(low, .1, holes): box((x1-x0, .3, .1), ((x0+x1)/2, .08, low+.04), F, .03)
@@ -111,7 +112,7 @@ def wall_glass(frame, pane, brick='#b0674a', low=.9):
                 k = max(1, round((x1-x0)/.82))
                 for j in range(k+1): box((.07, .14, hi-lo), (x0+(x1-x0)*j/k, .09, (lo+hi)/2), F, .015)
             for (x0, x1) in spans(hi-.06, .01, holes): box((x1-x0, .16, .08), ((x0+x1)/2, .09, hi-.02), F, .02)
-        box((2*H+.2, .16, .1), (0, .09, WH), F, .02)
+        box((2*H+.22, .22, .1), (0, .09, WH+.03), F, .02)
     return f
 def wall_panels(cols, top, trim, cut=1.5, bands=()):
     """Smooth painted panels with a trim line."""

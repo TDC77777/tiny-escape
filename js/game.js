@@ -42,8 +42,8 @@ async function boot() {
   document.title = TITLE; setMeta({ out: META.out }); chrome();
   // A time from before there was a list of rooms still counts.
   const old = peekSave(ROOMS[0]); if (old && old.f.won) record('hut', old.secs, old.hints);
-  try { Object.assign(img, await loadAll(['out', 'out__open', 'fly', 'icon'], p => $('load').style.setProperty('--p', p))); } catch { $('load').outerHTML = '<button id="retry">Couldn’t load everything. Try again</button>'; $('retry').onclick = () => location.reload(); return; }
-  pics.gusicon = img.icon.src; document.body.classList.add('ready');
+  try { const got = await loadAll(['out', 'out__open', 'fly', 'icon'], p => $('load').style.setProperty('--p', p)); for (const n in got) img['@' + n] = got[n]; } catch { $('load').outerHTML = '<button id="retry">Couldn’t load everything. Try again</button>'; $('retry').onclick = () => location.reload(); return; }
+  pics.gusicon = img['@icon'].src; document.body.classList.add('ready');
   $('play').onclick = () => { unlock(); sfx.pop(); fart('small'); rooms(); }; $('unroom').onclick = () => { sfx.tap(); closeRooms(); }; $('back').onclick = back; $('hint').onclick = () => { unlock(); askHint(); }; $('menu').onclick = $('menu2').onclick = () => { unlock(); if (!busy) menu(); }; $('mute').onclick = () => { unlock(); mute(!muted()); };
   $('left').onclick = () => { unlock(); turn(-1); }; $('right').onclick = () => { unlock(); turn(1); }; $('x').onclick = closeBox; $('veil').onclick = e => { if (e.target === $('veil')) closeBox(); }; document.body.classList.toggle('muted', muted()); setMuted(muted()); chrome();
 }
