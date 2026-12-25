@@ -37,7 +37,7 @@ export function panel(x, y, w, h, r, col, edge = '#2f1d4d', lw = 10) { cx.beginP
 
 // ---------- the end of a room: everyone turns up, and Gus still has plenty left
 const GUS = ['More? There’s always more.', 'Encore!', 'The neighbours have moved out.', 'Gus is just warming up.', 'That one had a tune in it.', 'Somewhere, a dog is howling.', 'The moon just put on a peg.', 'New record! Probably.'], QUIB = ['“Pardon me.”', '“BETTER out than in, old bean.”', '“That was the soup.”', '“And THAT was last Tuesday.”'], BITS = ['“My bits! …Found them.”', '“Has anyone seen my ear? I can’t hear you.”', 'Click, clack, pop. Good as new.', '“That’s MY tail!” “No, that’s MY tail!”'];
-/** at: where each one stands in the room's “out” picture: [x, y, metre]. extra: more drawing, behind or in front. */
+/** at: where each one stands in the room's “out” picture: [x, y, metre], and 1 if they are up in the air. extra: more drawing, behind or in front. */
 export function party({ at, behind, front, more = [] }) {
   const E = () => X.end || (X.end = { t: T }), big = () => { const e = E(), [x, y, m] = at.gus; e.gus = 1.1; e.n = (e.n || 0) + 1; cam.shake = 30; toot(x - m * .3, y - m * .7, { n: 34, dx: -.7, dy: -.25, power: 620, size: 78, spread: .55, life: 2.1 }, 'big'); word(['PRRRT!', 'BRAAAP!', 'FWOOOMP!', 'PFFFFT!'][Math.random() * 4 | 0], x, y - m * 2, 110); if (e.n % 10 === 0) { fart('grand'); X.flash = .8; say(`${e.n} mega farts! The hut is applying for a new roof.`); sparkle(x, y - m, 30, 420); } else if (e.n % 3 === 1) say(turnOf('gus', GUS), 1800); };
   return {
@@ -50,7 +50,7 @@ export function party({ at, behind, front, more = [] }) {
     },
     draw(dt) {
       const e = E(), t = T - e.t; for (const k in e) if (k !== 't' && k !== 'n' && e[k] > 0) e[k] = Math.max(0, e[k] - dt); behind && behind(t);
-      const hop = i => Math.abs(Math.sin(T * 5 + i * 1.7)) * 16, L = []; if (at.mildew) L.push([at.mildew, m => cast('mildew', m[0], m[1] - hop(3) * .6, m[2], { rot: Math.sin(T * 5) * .04 })]);
+      const hop = i => Math.abs(Math.sin(T * 5 + i * 1.7)) * 16, L = []; if (at.mildew) L.push([at.mildew, m => cast('mildew', m[0], m[1] - hop(3) * .6, m[2], { rot: Math.sin(T * 5) * .04, shadow: m[3] ? 0 : .34 })]);
       L.push([at.gus, m => { const g = e.gus > 0; cast(g ? 'gus_strain' : 'gus_happy', m[0] + (g ? Math.sin(T * 60) * 7 : 0), m[1] - (g ? 0 : hop(0) * .5), m[2], { sy: g ? .96 : 1, sx: g ? 1.04 : 1 }); }]); L.push([at.quib, m => cast(e.quib > .95 ? 'quib_puff' : e.quib > 0 ? 'quib_burp' : 'quib', m[0], m[1], m[2], { sy: 1 + Math.sin(T * 3) * .012, sx: e.quib > 0 && e.quib < .95 ? 1.05 : 1 })]);
       at.otters.forEach((m, i) => L.push([m, m => cast(e['o' + i] > 0 ? 'otter3_head' : 'otter' + i, m[0], m[1] - hop(i + 5), m[2], { rot: Math.sin(T * 6 + i) * .09 })]));
       L.sort((a, b) => a[0][1] - b[0][1]).forEach(([m, f]) => f(m)); front && front(t); if (Math.random() < (t < 4 ? .25 : .05)) { const [x, y, m] = at.gus; add({ k: Math.random() < .5 ? PUFF : PUFF2, x: x - m * .25, y: y - m * .6, vx: R(-160, -40), vy: R(-70, -20), r: 30, gr: 50, life: 2, a: .8, rot: R(0, 6) }); }

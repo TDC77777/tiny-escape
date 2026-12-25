@@ -1,7 +1,7 @@
 // Room 5.
 import { META } from './diner.scenes.js';
 import { cx, img, cam, pic, spr, LIME, PALE, SMOKE, add, gas, sparkle } from '../stage.js';
-import { S, X, F, T, R, busy, wait, save, say, hush, toot, word, burp, run, take, lose, nope, step, pips, pt, B, xywh, spots, winCard, toEnd } from '../engine.js';
+import { S, X, F, T, R, busy, wait, save, say, hush, toot, word, burp, run, take, lose, nope, step, pips, pt, B, xywh, spots, winCard, toEnd, setSel, bar } from '../engine.js';
 import { sfx, fart, belch, setMusic, toadToot } from '../audio.js';
 import { hot, turnOf, until, cast, lying, bits, wheel, text, shine, panel, party, GANG } from './kit.js';
 import { SIGN, WORDS, LETTERS, LAYERS, NICE, ITEMS, HINTS } from './diner.words.js';
@@ -141,7 +141,8 @@ const V = {
     },
   },
 };
-const hold0 = () => spots();
+/** Put down whatever is in hand, so a drag reaches the pot. */
+const hold0 = () => { setSel(null); bar(); spots(); };
 function ready() { const f = F(); if (f.beansIn && f.pepIn) { f.pot = 1; sfx.rumble(); setTimeout(() => say('Five alarms’ worth. It’s bubbling! Now it needs a good stir.', 4500), 1500); } }
 
 export default {

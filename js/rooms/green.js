@@ -154,5 +154,5 @@ export default {
     const n = Math.floor(T * 60), P = m.pt; if (!f.dug && n % 320 === 60) add({ k: 'txt', s: 'help', x: P.gus[0], y: P.gus[1] - 10, vy: -26, r: 24, c: '#d6f56b', life: 1.6 }); if (!f.bug && n % 200 === 0) add({ k: 'txt', s: 'hic!', x: P.quib[0], y: P.quib[1] - 40, vy: -34, r: 24, c: '#fff', life: 1 }); if (!f.burped && n % 400 === 250) add({ k: 'txt', s: 'snap!', x: P.trap[0], y: P.trap[1] - 30, vy: -26, r: 26, c: '#ffd0ee', life: 1.3 }); if (f.moon && m.vis.W) shine(P.moon[0], P.moon[1], 70, .6); if (f.dug && n % 280 === 100) gas(P.bum[0], P.bum[1], { n: 3, power: 40, size: 12 }); if (f.sown) { cx.save(); cx.fillStyle = '#8fd84a'; cx.beginPath(); cx.arc(P.bed[0], P.bed[1] - 10 + Math.sin(T * 4) * 3, 9, 0, 7); cx.fill(); cx.restore(); }
   },
   testing: { vines: freeSpots },
-  end: party({ at: { gus: [300, 1180, 300], quib: [800, 1210, 360], otters: [[120, 1040, 300], [430, 1020, 300], [655, 1030, 300], [980, 1040, 310], [560, 1270, 340]], mildew: [880, 480, 210] }, behind() { pic('out'); } }),
+  end: party({ at: { gus: [300, 1180, 300], quib: [800, 1210, 360], otters: [[120, 1040, 300], [430, 1020, 300], [655, 1030, 300], [980, 1040, 310], [560, 1270, 340]], mildew: [880, 480, 210, 1] }, behind() { pic('out'); } }),
 };
