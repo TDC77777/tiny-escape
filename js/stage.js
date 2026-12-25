@@ -1,21 +1,23 @@
 // The stage: one canvas, pre-rendered pictures, sprites and gas. All positions are in picture units (1080 x 1500).
-import { META } from './scenes.js';
+export let META = {};                       // where everything is in the pictures of the room that is open
+export const setMeta = m => { META = { out: META.out, ...m }; };
 export const PW = 1080, PH = 1500;
 export const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 export const img = {};
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const cam = { s: 1, ox: 0, oy: 0, dpr: 1, w: 0, h: 0, shake: 0 };
 
-export function loadAll(names, onStep) {
-  let done = 0;
+/** Loads pictures and hands them back by name, so a room is only swapped in once all of it is here. */
+export function loadAll(names, onStep, base = 'art/') {
+  let done = 0; const got = {};
   const one = n => new Promise((ok, bad) => {
-    const i = new Image(); let tries = 0;
-    i.onload = () => { img[n] = i; onStep(++done / names.length); ok(); };
-    i.onerror = () => { if (tries++ < 3) setTimeout(() => { i.src = `art/${n}.webp?r=${tries}`; }, 400 * tries); else bad(new Error(n)); };
-    i.src = self.ART?.[n] || `art/${n}.webp`;   // ART: pictures carried inside a single-file copy
+    const i = new Image(), src = base + n + '.webp'; let tries = 0;
+    i.onload = () => { got[n] = i; onStep && onStep(++done / names.length); ok(); };
+    i.onerror = () => { if (tries++ < 3) setTimeout(() => { i.src = `${src}?r=${tries}`; }, 400 * tries); else bad(new Error(src)); };
+    i.src = self.ART?.[src] || src;   // ART: pictures carried inside a single-file copy
   });
   const q = names.slice(); const run = async () => { while (q.length) await one(q.shift()); };
-  return Promise.all(Array.from({ length: 6 }, run));
+  return Promise.all(Array.from({ length: 6 }, run)).then(() => got);
 }
 
 export function resize(top, bottom, wide, tall = PH) {   // tall: how much of the picture's height has to fit
@@ -76,6 +78,7 @@ export function drawP() {
     if (p.k === 'star') { cx.fillStyle = p.c; starPath(cx, p.x, p.y, p.r, p.rot); cx.fill(); }
     else if (p.k === 'txt') { cx.font = `800 ${p.r}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; cx.textAlign = 'center'; cx.lineWidth = p.r * .16; cx.strokeStyle = '#2a1b45'; cx.lineJoin = 'round'; cx.fillStyle = p.c; cx.translate(p.x, p.y); cx.rotate(p.rot); cx.strokeText(p.s, 0, 0); cx.fillText(p.s, 0, 0); }
     else if (p.k === 'bub') { cx.strokeStyle = p.c; cx.lineWidth = 3; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.stroke(); cx.fillStyle = p.f; cx.fill(); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(p.x - p.r * .3, p.y - p.r * .35, p.r * .2, 0, 7); cx.fill(); }
+    else if (p.k === 'ring') { cx.strokeStyle = p.c; cx.lineWidth = 10 * (1 - u) + 3; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.stroke(); }
     else { cx.translate(p.x, p.y); cx.rotate(p.rot); cx.drawImage(p.k, -p.r, -p.r, p.r * 2, p.r * 2); }
     cx.restore();
   }

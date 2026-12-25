@@ -57,6 +57,21 @@ export function fart(kind = 'small') {
     [0, .2, .36, .62].forEach((d, i) => playFart({ dur: .13 + i * .05, f0: 130 + i * 40, f1: 170 + i * 60, rasp: .3 }, 5.05 + d, .7));
   }
 }
+// ---- and the other end: belches. A buzzing throat pushed through two moving mouth shapes.
+function playBelch({ dur = .5, f0 = 88, f1 = 62, rough = .5, open = 1 }, when = 0, vol = 1) {
+  const sr = ac.sampleRate, n = dur * sr | 0, b = ac.createBuffer(1, n, sr), d = b.getChannelData(0); let ph = 0, j = 0, jt = 0, amp = 1;
+  for (let i = 0; i < n; i++) { const u = i / n, t = i / sr; if (i % 180 === 0) jt = Math.random() * 2 - 1; j += (jt - j) * .008; ph += (f0 + (f1 - f0) * u + Math.sin(u * 9) * 9) * (1 + j * .22 * rough) / sr; if (ph >= 1) { ph -= 1; amp = 1 - rough * Math.random() * .75; } d[i] = ((Math.exp(-ph * 7) - .14) * amp + (Math.random() * 2 - 1) * .07) * Math.min(1, t / .02) * Math.min(1, (1 - u) / .25) * (.78 + .22 * Math.sin(t * 41)); }
+  const t = ac.currentTime + when, s = ac.createBufferSource(), g = ac.createGain(), sh = ac.createWaveShaper(); s.buffer = b; sh.curve = CURVE; g.gain.value = vol * 1.5; s.connect(sh);
+  for (const [a, z, q, v] of [[380, 760 * open, 5, 1], [950, 1250 * open, 7, .7], [2300, 2500, 6, .22]]) { const f = ac.createBiquadFilter(), k = ac.createGain(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(a, t); f.frequency.linearRampToValueAtTime(z, t + dur * .35); f.frequency.linearRampToValueAtTime(a * .85, t + dur); k.gain.value = v; sh.connect(f); f.connect(k); k.connect(g); }
+  g.connect(master); g.connect(wet); s.start(t);
+}
+export function belch(kind = 'small') {
+  if (!ready()) return;
+  if (kind === 'small') { const f = R(85, 130); playBelch({ dur: R(.3, .55), f0: f, f1: f * R(.6, .85), rough: R(.3, .7) }); }
+  if (kind === 'hic') playBelch({ dur: .13, f0: 240, f1: 330, rough: .1, open: 1.3 }, 0, .7);
+  if (kind === 'big') { playBelch({ dur: .16, f0: 130, f1: 110 }, 0, .6); playBelch({ dur: 1.9, f0: 92, f1: 50, rough: .8, open: 1.1 }, .2, 1.25); playBelch({ dur: .3, f0: 74, f1: 96, rough: .5 }, 2.15, .6); boom(.2, 1.4); }
+  if (kind === 'mega') { playBelch({ dur: 3.6, f0: 104, f1: 40, rough: .9, open: 1.2 }, 0, 1.4); playBelch({ dur: 3.4, f0: 66, f1: 46, rough: .7 }, .1, .9); boom(0, 3.4); }
+}
 export function toadToot(i) { if (ready()) { const f = toadNotes[i]; playFart({ dur: .46, f0: f * .97, f1: f * 1.01, wob: .012, rasp: .18, wetness: .05, bright: 2300 }, 0, .95); tone(f * 2, .3, 'triangle', .07); } }
 
 // ---- everything else

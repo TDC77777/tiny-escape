@@ -1,0 +1,4 @@
+// The rooms, in order. Each one is loaded only when someone opens it.
+export const ROOMS = [
+  { id: 'hut', key: 'toot-and-trouble-1', name: 'The Witch’s Hut', open: () => import('./hut.js') },
+];
