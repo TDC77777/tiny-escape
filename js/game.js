@@ -492,5 +492,5 @@ async function boot() {
   $('left').onclick = () => { unlock(); turn(-1); }; $('right').onclick = () => { unlock(); turn(1); }; $('x').onclick = closeBox; $('veil').onclick = e => { if (e.target === $('veil')) closeBox(); }; document.body.classList.toggle('muted', muted()); setMuted(muted()); chrome();
 }
 requestAnimationFrame(frame); boot();
-// Used by tests/autoplay.js only.
-window.__game = { get S() { return S; }, get view() { return view; }, get az() { return az; }, get busy() { return busy || !!trans || !!spin; }, get HS() { return HS; }, get sel() { return sel; }, X, toCss, pt, cam };
+// Used by tests/ only.
+window.__game = { get S() { return S; }, get view() { return view; }, get az() { return az; }, get busy() { return busy || !!trans || !!spin; }, get HS() { return HS; }, get sel() { return sel; }, X, toCss, pt, cam, go, mute: () => setMuted(true), peek(s, v) { S = { ...fresh(), ...s, seen: { intro: 1, tap: 1 } }; bar(); return go(v); } };
