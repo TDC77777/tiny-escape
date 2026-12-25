@@ -1,0 +1,20 @@
+// Room 5: names, words, answers and hints.
+export const SIGN = 'BEANS & SCREAMS', WORDS = { BEAR: [0, 1, 2, 10], BEAM: [0, 1, 2, 13], EARS: [1, 2, 10, 14], SCAM: [8, 9, 12, 13], SEAM: [8, 11, 12, 13] }, LETTERS = 'ABCEMNRS';   // which letters of the sign stay lit for each word
+export const LAYERS = ['patty', 'cheese', 'tomato', 'lettuce', 'eyeball'], NICE = { patty: 'the patty', cheese: 'the cheese', tomato: 'the tomato', lettuce: 'the lettuce', eyeball: 'the eyeballs' };
+export const ITEMS = {
+  patty: ['Frozen patty', 'It’s beef. Probably. It winked.'], burger: ['Mildew’s special', 'Exactly how she likes it. The eyeballs are fresh.'], coin: ['Lucky coin', 'Her idea of a big tip.'], pepper: ['Screaming peppers', 'If you hold one up to your ear, you can hear it. AAAAH.'],
+  beans: ['Tin of beans', 'Family size. For a family of elephants.'], ladle: ['Ladle', 'Or a hat for a very small king.'], shake: ['Swamp shake', 'Thick, green, and it’s looking at you.'], bowl: ['Five-alarm beans', 'The spoon has melted.'],
+};
+export const HINTS = (f, S, order) => [
+  { done: f.fz, ready: 1, t: ['The freezer wants a word with four letters.', 'Look up at the big neon sign. Some of its letters never flicker.', `Read only the letters that stay lit: ${S.word}.`] },
+  { done: f.burger, ready: f.fz, t: ['Madam Mildew’s order is pinned over the grill. She’s VERY fussy.', 'Put the frozen patty on the counter. Then read her notes and build from the bottom up.', `From the bottom: ${order}. Then ring the bell.`] },
+  { done: f.served, ready: f.burger, t: ['Somebody in the booth has been waiting for that burger since 1974.', 'She has a hat, a moustache and no patience.', 'Give the burger to Madam Mildew in the booth.'] },
+  { done: f.juke, ready: f.served, t: ['She left you a coin. What takes coins?', 'The jukebox does. Then it wants you to find the pairs.', 'Put the coin in the jukebox and turn over two cards at a time until they’re all matched.'] },
+  { done: f.till, ready: 1, t: ['Three old bills are pinned over the till, and table 4 hasn’t been added up.', 'Work out what one burger costs, then one bowl of beans, then one shake.', `A burger is ${S.cost[0]}, beans are ${S.cost[1]} and a shake is ${S.cost[2]}. Table 4 comes to ${S.cost[0] + S.cost[1] + S.cost[2]}.`] },
+  { done: f.shake, ready: 1, t: ['Somebody has mixed up all the milkshakes.', 'Pour until every glass holds only one flavour. You can only pour onto the same flavour, or into an empty glass.', 'Tap a glass to pick it up, then tap where to pour. Keep one glass empty for as long as you can. “Mix them up again” starts over.'] },
+  { done: f.freeze, ready: f.shake, t: ['Who would drink a shake that looks back?', 'He’s on a stool at the bar, and he drinks everything too fast.', 'Give the swamp shake to Quibble.'] },
+  { done: f.pot, ready: f.fz && f.till && f.juke && f.freeze, t: ['The big pot needs beans, and five peppers. The otters have hidden them.', 'Check the freezer shelf, the till drawer, under the booth, on the oven door, and see what Quibble coughs up.', `You’ve found ${S.pep.length} of 5. Look: ${[['fz', 'on the freezer shelf'], ['till', 'in the till drawer'], ['booth', 'under the table in the booth'], ['oven', 'behind the oven door'], ['quib', 'with Quibble, once he’s had his shake']].filter(([k]) => !S.pep.includes(k)).map(p => p[1]).join(', ') || 'nowhere, you have them all'}. Then put the beans and the peppers in the pot.`] },
+  { done: f.bowl, ready: f.pot, t: ['Beans don’t stir themselves.', 'There was a ladle in the till, of all places.', 'Use the ladle on the pot, then drag your finger round and round inside it.'] },
+  { done: f.hot, ready: f.bowl, t: ['Who’s the hungriest person in any room?', 'He’s in the middle of the floor, on a stool with wheels.', 'Give the five-alarm beans to Gus.'] },
+  { done: f.won, ready: f.hot, t: ['Gus is full of beans, on wheels, and the otters are standing like bowling pins.', 'Pull Gus back, aim him, and let go.', 'Drag Gus backwards (down) and let go. He rolls the other way. Knock down every otter and the door’s next.'] },
+];

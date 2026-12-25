@@ -3,7 +3,7 @@ import bpy, math, sys, os, time
 from math import pi, sin, cos, radians as rad
 from mathutils import Vector
 import kit
-from cams import V, W, HT
+from cams import V as HUT_V, W, HT
 
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -23,9 +23,11 @@ def clear():
     return sc
 
 SC = clear()          # an empty file first: scene.py makes materials as it loads
-import scene as S
+import importlib
+S = importlib.import_module(os.environ.get('ROOM', 'scene'))   # which room to build: scene (the first), or room_<id>
 
-HIDE0 = ['drawer_open', 'face_awake', 'face_yuck', 'chest_open', 'bellows', 'halfA', 'blanket_off', 'starlid_open', 'hatch_open', 'cup_open', 'tdrawer_open',
+V = getattr(S, 'CAMS', HUT_V)
+HIDE0 = getattr(S, 'HIDE0', None) or ['drawer_open', 'face_awake', 'face_yuck', 'chest_open', 'bellows', 'halfA', 'blanket_off', 'starlid_open', 'hatch_open', 'cup_open', 'tdrawer_open',
          'bean', 'cheese', 'cauli', 'longhand', 'stinkcap', 'log', 'crank', 'gus_eat', 'gus0', 'gus1', 'gus2', 'gus3', 'gus0s', 'gus1s', 'gus2s', 'gus3s', 'iconface', 'crankitem', 'broth1', 'broth2', 'broth3', 'broth4', 'witch_giggle', 'flybroom',
          'out_roof', 'out_chimney', 'out_step', 'out_window', 'out_dark', 'out_ground']
 
@@ -42,6 +44,7 @@ class Studio:
         def point(n, e, r, col, loc):
             l = bpy.data.lights.new(n, 'POINT'); l.energy = e; l.shadow_soft_size = r; l.color = kit.lin(col)[:3]; o = bpy.data.objects.new(n, l); self.sc.collection.objects.link(o); o.location = loc; self.lights[n] = o; return o
         area('key', 900, 3.2, '#ffe2bd'); area('rim', 420, 3, '#8fa8ff')
+        if hasattr(S, 'lights'): S.lights(point, area); self.res(1); self.base(); return
         for n, l in (('c1', (-1.18, 2.8, 2.55)), ('c2', (1.18, 2.8, 2.5)), ('c3', (1.7, 2.95, 3.75)), ('c4', (.2, -2.9, 1.45)), ('c5', (-2.9, 2.7, 1.4))): point(n, 14, .08, '#ffb04a', l)
         point('brew', 10, .4, '#9dff4a', (0, 2.35, 1.75))
         point('fire', 0, .28, '#ff7a22', (0, 2.62, .42)); point('fire2', 0, .3, '#ff7a22', (0, 1.75, .35))

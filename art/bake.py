@@ -1,70 +1,6 @@
 """Render every picture the game uses. Usage: python bake.py OUT SCALE SAMPLES [part ...]
 Writes raw PNGs plus meta-*.json (rectangles and points measured from the 3D scene); pack.py turns them into the game's art/."""
-import sys, json, os, time
-from studio import *
-out, k, spp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]); parts = sys.argv[4:]
-os.makedirs(out, exist_ok=True)
-st = Studio(items='items' in parts); st.res(k, spp)
-M = {}
-ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None   # ONLY=fire__spoon,... re-renders just those files
-def log(*a): print(*a, flush=True)
-def full(name):
-    if ONLY and name not in ONLY: return
-    t = time.time(); st.render(f'{out}/{name}.png'); log(name, round(time.time()-t, 1))
-def crop(name, things, pad=14, spp2=None):
-    """Render only the rectangle around some things. The rectangle goes into the meta file."""
-    b = st.bbox(things, pad); b = [int(b[0]), int(b[1]), int(b[2]+1), int(b[3]+1)]
-    if b[2]-b[0] < 8 or b[3]-b[1] < 8: return None
-    if ONLY and name not in ONLY: return b
-    t = time.time(); st.render(f'{out}/{name}.png', [v*k for v in b]); log(' ', name, round(time.time()-t, 1)); return b
-def cut(view, name, things, before=()):
-    """Cut-out: only `things` are visible, everything else masks them, and all the light stays."""
-    vis = {n: not st.th[n][0].hide_render for n in st.th}
-    st.show(*things)
-    for n in before: st.show(n[1:], on=False) if n[0] == '-' else st.show(n)
-    for n, os_ in st.th.items():
-        for o in os_: o.is_holdout = n not in things
-    seen = {o: o.visible_camera for n in things for o in st.th[n]}
-    for o in seen: o.visible_camera = True      # base pictures keep only its shadow
-    b = crop(f'{view}__{name}', things, 10)
-    for o, was in seen.items(): o.visible_camera = was
-    for n, os_ in st.th.items():
-        for o in os_: o.is_holdout = False; o.hide_render = not vis[n]
-    if b: M.setdefault(view, {}).setdefault('cut', {})[name] = b
-def swap(view, name, change, around, pad=26):
-    """State change: re-render the area around it (shadows included)."""
-    vis = {n: not st.th[n][0].hide_render for n in st.th}
-    hidden = {n for n, side in S.TAG.items() if n in st.th and not all(st.vis[c] for c in side)}
-    if all(a in hidden for a in around): return
-    around = [a for a in around if a not in hidden]
-    for n in change: st.show(n.lstrip('-'), on=n[0] != '-' and n not in hidden)
-    b = crop(f'{view}__{name}', around, pad)
-    for n in st.th: st.show(n, on=vis[n])
-    if b: M.setdefault(view, {}).setdefault('swap', {})[name] = b
-def ghost(*things):
-    for n in things:
-        for o in st.th[n]: o.visible_camera = False
-def glow(name, scale=.5, part='__glow'):
-    if ONLY and name+part not in ONLY: return
-    e = {n: l.data.energy for n, l in st.lights.items()}; bg = next(n for n in st.sc.world.node_tree.nodes if n.type == 'BACKGROUND'); s0 = bg.inputs[1].default_value
-    for l in st.lights.values(): l.data.energy = 0
-    st.lights['fire'].data.energy = 120; st.lights['fire2'].data.energy = 70; bg.inputs[1].default_value = 0
-    em = []
-    for m in bpy.data.materials:
-        if not m.use_nodes: continue
-        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-        if b and b.inputs['Emission Strength'].default_value: em.append((b, b.inputs['Emission Strength'].default_value)); b.inputs['Emission Strength'].default_value = 0
-    st.res(k*scale, spp); full(name+part); st.res(k, spp)
-    for n, v in e.items(): st.lights[n].data.energy = v
-    for b, v in em: b.inputs['Emission Strength'].default_value = v
-    bg.inputs[1].default_value = s0
-def rects(view, **kw):
-    for n, th in kw.items(): M.setdefault(view, {}).setdefault('rect', {})[n] = [round(v) for v in st.bbox([th] if isinstance(th, str) else th)]
-def pts(view, **kw):
-    for n, p in kw.items(): M.setdefault(view, {}).setdefault('pt', {})[n] = [st.pt(q) for q in p] if isinstance(p, list) else st.pt(p)
-def local(side, x, d, z, X=0, D=0):   # wall coordinates to world, same rule as scene.at
-    a = S.RZ[side]; bx, by = {'N': (0, S.H), 'E': (S.H, 0), 'S': (0, -S.H), 'W': (-S.H, 0)}[side]; lx, ly = x+X, -(d+D)
-    return (bx+lx*cos(a)-ly*sin(a), by+lx*sin(a)+ly*cos(a), z)
+from bakelib import *
 FLAMES = [(-1.18, 2.85, 2.55), (1.18, 2.85, 2.48), (1.7, 3.06, 3.66), (.22, -2.64, 1.33), (-2.8, 2.7, 1.31)]
 
 def close(v):
@@ -121,37 +57,17 @@ OWNER = {'broth': 'fire', 'spoon': 'fire', 'ash': 'fire', 'fireplace': 'fire', '
          'pane': 'window', 'window': 'window', 'desk': 'box', 'starbox': 'box', 'starlid': 'box', 'hatch_shut': 'clock', 'clock': 'clock', 'cupboard': 'cup', 'cup_shut': 'cup', 'counter': 'counter', 'ice': 'counter',
          'toadstand': 'music', 'tdrawer_shut': 'music', 'musicbox': 'mbox', 'witch_sleep': 'witch', 'jar_lap': 'witch', 'chair': 'witch', 'gus_sit': 'gus', 'crate': 'gus', 'halfB': 'gus', 'gus1': 'gus2', 'lectern': 'book',
          'chest': 'chest', 'chest_shut': 'chest', 'basket': 'basket', 'blanket': 'basket', 'twigs': 'basket', 'shelf': 'shelf'}
-def tapmap(v, step=12):
-    """Which zone is really visible at each spot, found by shooting rays. Stored run-length encoded."""
-    own = {}
-    for n, os_ in st.th.items():
-        z = OWNER.get(n) or ('shelf' if n.startswith('bottle') else 'music' if n.startswith('toad') else 'face' if 0 else 'door' if n.startswith('face_') else '')
-        for o in os_: own[o.name] = (z, o)
-    dg = bpy.context.evaluated_depsgraph_get(); cam = st.cam; mw = cam.matrix_world; fr = [mw @ c for c in cam.data.view_frame(scene=st.sc)]   # top right, bottom right, bottom left, top left
-    O = mw.translation; names = []; runs = []
-    for y in range(step//2, HT, step):
-        for x in range(step//2, W, step):
-            p = fr[3].lerp(fr[0], x/W).lerp(fr[2].lerp(fr[1], x/W), y/HT); d = (p-O).normalized(); o0 = O; z = ''
-            for _ in range(40):
-                hit, loc, nrm, idx, ob, mx = st.sc.ray_cast(dg, o0, d)
-                if not hit: break
-                q = own.get(ob.name)
-                if q and not q[1].hide_render: z = q[0]; break
-                o0 = loc+d*.002
-            c = 0 if not z else names.index(z)+1 if z in names else (names.append(z) or len(names))
-            if runs and runs[-1][0] == c: runs[-1][1] += 1
-            else: runs.append([c, 1])
-    return {'step': step, 'names': names, 'runs': [n for r in runs for n in r]}
+def owner(n): return OWNER.get(n) or ('shelf' if n.startswith('bottle') else 'music' if n.startswith('toad') else 'door' if n.startswith('face_') else '')
 def over(i):
     v = f'o{i}'; st.over(i); full(v); glow(v)
-    M.setdefault(v, {})['tap'] = tapmap(v); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = tapmap(v); glow(v, part='__glow2'); st.show('gus_sit'); st.hide('gus1')
+    old = PREV.get(v, {}); M.setdefault(v, {})['tap'] = old.get('tap') or tapmap(v, owner); st.show('gus1'); st.hide('gus_sit'); M[v]['tap2'] = old.get('tap2') or tapmap(v, owner); glow(v, part='__glow2'); st.show('gus_sit'); st.hide('gus1')
     hidden = {n for n, side in S.TAG.items() if n in st.th and not all(st.vis[c] for c in side)}
     for z, th in ZONES.items():
         th = [t for t in th if t not in hidden]
         if th: rects(v, **{z: th})
     pts(v, flames=[f if (n not in (0, 1, 2) or st.vis['N']) else None for n, f in enumerate(FLAMES)] if 0 else FLAMES, fire=(0, 2.6, .28), broth=(0, 2.48, 1.2), witch=(1.5, .6, 1.75), gus=(-1.25, .1, 1.7), gus2=(-.15, -.6, 1.9), bum=(-.35, -.6, .7))
     M[v]['vis'] = st.vis; swap(v, 'ice', ['-ice'], ['ice'], 12)
-    swap(v, 'gus', ['gus1', '-gus_sit'], ['gus1', 'gus_sit'], 30); swap(v, 'gone', ['gus1', '-gus_sit', '-halfB'], ['gus1', 'gus_sit'], 30); swap(v, 'jar', ['-jar_lap'], ['jar_lap'], 12)
+    swap(v, 'gus', ['gus1', '-gus_sit'], ['gus1', 'gus_sit'], 30); swap(v, 'gone', ['gus1', '-gus_sit', '-halfB'], ['gus1', 'gus_sit'], 30); [swap(v, n+'j', c+['-jar_lap'], ['gus1', 'gus_sit'], 30) for n, c in (('gus', ['gus1', '-gus_sit']), ('gone', ['gus1', '-gus_sit', '-halfB'])) if i in (0, 2)]; swap(v, 'jar', ['-jar_lap'], ['jar_lap'], 12)
     swap(v, 'chest', ['chest_open', '-chest_shut'], ['chest_open', 'chest_shut']); swap(v, 'basket', ['blanket_off', '-blanket'], ['blanket_off', 'blanket'])
     swap(v, 'drawer', ['drawer_open', '-drawer_shut'], ['drawer_open', 'drawer_shut']); swap(v, 'cup', ['cup_open', '-cup_shut'], ['cup_open', 'cup_shut'])
     swap(v, 'box', ['starlid_open', '-starlid'], ['starlid_open', 'starlid']); swap(v, 'clock', ['hatch_open', '-hatch_shut'], ['hatch_open', 'hatch_shut']); swap(v, 'music', ['tdrawer_open', '-tdrawer_shut'], ['tdrawer_open', 'tdrawer_shut'])
@@ -159,16 +75,8 @@ def over(i):
 for p in parts:
     if p in V: close(p)
     elif p[0] == 'o' and p[1:].isdigit(): over(int(p[1:]))
-    elif p.startswith('spin'):
-        st.res(k*.5, 10)
-        for q in range(0 if ONLY else 4):
-            for j in range(1, 8): st.base(); st.aim((0, 0, 1.25), 45+90*q+90*j/8, 33, 10.3, 90); full(f'spin{q}{j}')
-        st.res(k, spp)
-    elif p == 'items':
-        for n in st.items:
-            st.base(); [st.hide(x) for x in st.th]; st.show('item_'+n); st.aim((0, 40, .02), -12, 14, .78); st.lights['key'].location.y += 40; st.lights['rim'].location.y += 40
-            st.sc.render.resolution_x = st.sc.render.resolution_y = 512; full('item_'+n)
-        st.res(k, spp)
+    elif p.startswith('spin'): spins(k, spp)
+    elif p == 'items': items(k, spp)
     elif p == 'icon':
         for x in st.th: st.hide(x)
         st.show('iconface'); st.aim((.02, 60, 1.78), 10, 4, 1.5); st.lights['key'].location.y += 60; st.lights['rim'].location.y += 60; st.sc.render.resolution_x = st.sc.render.resolution_y = 1024; full('icon'); st.res(k, spp)

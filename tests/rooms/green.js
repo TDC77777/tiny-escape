@@ -1,0 +1,26 @@
+// Room 4, start to finish, wrong moves included.
+import { G, S, F, wait, ok, until, idle, tapAt, spot, tap, hold, use, goto, drag, ev, reload } from '../autoplay.js';
+async function view(v) { await goto(v); if (G().view !== v) throw new Error(`wanted ${v}, got ${G().view}`); }
+const pt = (v, n) => G().pt(v, n), PETALS = [5, 8, 3, 6], MIR = { 3: 1, 13: 0, 11: 0, 16: 1, 19: 0, 9: 1, 5: 0, 15: 0 };
+/** The way through the leaf, as cells. */
+function way() { const g = S().maze, W = 7, H = 7, from = { 0: -1 }, Q = [0]; while (Q.length) { const c = Q.shift(), x = c % W, y = c / W | 0; for (const [n, o] of [[c + 1, x < W - 1 && g[c] & 1], [c + W, y < H - 1 && g[c] & 2], [c - 1, x > 0 && g[c - 1] & 1], [c - W, y > 0 && g[c - W] & 2]]) if (o && !(n in from)) { from[n] = c; Q.push(n); } } const P = []; for (let c = 48; c !== -1; c = from[c]) P.unshift(c); return P; }
+const cell = i => { const a = pt('easel', 'a'), b = pt('easel', 'b'); return [a[0] + (i % 7 + .5) * (b[0] - a[0]) / 7, a[1] + ((i / 7 | 0) + .5) * (b[1] - a[1]) / 7]; };
+export default {
+  async wrongFirst() { await view('flowers'); for (let i = 0; i < 4; i++) await tap('fl' + i); await view('locker'); await tap('door', 0, 300); ok(!F().lock, 'locker stays shut'); await view('door'); await tap('vines'); await view('trap'); await tap('head'); await wait(600); await tap('pot'); await view('guspot'); await tap('gus'); await tap('pot'); await view('bed'); await tap('bed'); await view('easel'); await tap('leaf'); await view('beam'); await tap('moonflower'); await tap('mir13'); for (let i = 0; i < 3; i++) await tap('gnome' + i); },
+  async locker() { await view('locker'); for (let k = 0; k < 4; k++) while (S().num[k] !== PETALS[S().dots[k]]) await tap('num' + k); await until(() => F().lock, 4000, 'locker'); await idle(); await wait(200); await tap('snips'); ok(S().inv.includes('snips'), 'petal numbers open it, took the snips'); },
+  async jugsWrong() { await view('bench'); await tap('barrel'); await tap('jug1'); await tap('barrel'); await tap('jug1'); await tap('plant'); await idle(); ok(!F().water, '3 pints is not enough'); },
+  async jugs() { for (const m of ['0f', '01', '1e', '01', '0f', '01']) { await tap('jug' + m[0]); await tap(m[1] === 'f' ? 'barrel' : m[1] === 'e' ? 'drain' : 'jug' + m[1]); await wait(150); } ok(S().jug[0] === 4, 'worked out 4 pints'); await tap('jug0'); await tap('plant'); await until(() => S().inv.includes('mbean'), 7000, 'bean'); ok(1, 'plant perks up, got the bean'); },
+  async pats() { await view('quibble'); for (let i = 0; i < 5; i++) await tap('quib'); await until(() => F().bug, 7000, 'ladybird'); await idle(); ok(1, 'Quibble is winded, ladybird out'); },
+  reload,
+  async maze() { await view('easel'); await idle(); const P = way().map(cell); await drag(P.slice(0, 6)); await wait(300); ok(S().bug !== 0 && !F().maze, 'she walks part of the way and waits'); await drag(P.slice(way().indexOf(S().bug))); await until(() => S().inv.includes('mirror'), 6000, 'mirror'); ok(F().maze, `through a maze of ${P.length} squares`); },
+  async beam() { await view('beam'); for (const i in MIR) if (S().mir[i] !== MIR[i] && i !== '13') await tap('mir' + i); ok(!F().moon, 'no light with a mirror missing'); await use('mirror', 'mir13'); await idle(); await wait(100); if (S().mir[13] !== MIR[13] && !F().moon) await tap('mir13'); await until(() => S().inv.includes('trowel'), 7000, 'trowel'); ok(F().moon, 'moonflower opens'); },
+  async dig() { await view('guspot'); for (let i = 0; i < 4; i++) await use('trowel', 'gus'); await until(() => S().inv.includes('sock'), 7000, 'sock'); ok(F().dug, 'Gus is out'); },
+  async feed() { await view('trap'); await use('snips', 'head'); await use('sock', 'head'); await until(() => S().inv.includes('chilli'), 12000, 'chilli'); ok(F().burped, 'burped up the chilli'); await idle(); },
+  async vinesWrong() { await view('door'); await hold('snips'); const last = S().vine.at(-1); const n = S().vine.length; await cutAt(last); ok(S().vine.length === n, 'a pinned vine stays put'); },
+  async vines() { for (let k = 0; k < 5; k++) { await idle(); await hold('snips'); await cutAt(S().vine[0]); ok(S().vine.length === 4 - k, `cut ${k + 1}`); } await until(() => S().inv.includes('grow'), 7000, 'plant food'); ok(F().vines, 'door is clear'); },
+  async sow() { await view('bed'); await tap('gus'); await use('grow', 'bed'); await use('mbean', 'bed'); ok(F().sown, 'bean sown and fed'); await use('chilli', 'gus'); await until(() => F().hot, 6000, 'hot'); await idle(); ok(1, 'Gus is hot'); },
+  async slow() { for (let i = 0; i < 4; i++) await tap('gus'); const g = G().X.grow; await wait(1500); ok(G().X.grow < g && !F().won, 'the beanstalk sinks when he stops'); },
+  async mash() { const h = spot('gus').box, p = G().toCss((h[0] + h[2]) / 2, (h[1] + h[3]) / 2); for (let i = 0; i < 60 && !G().busy; i++) { ev('pointerdown', ...p); await wait(20); ev('pointerup', ...p); await wait(110); } await until(() => F().won, 12000, 'through the roof'); await wait(900); },
+};
+/** Tap a vine somewhere it is the only one under the finger. */
+async function cutAt(v) { const vis = G().vines(); const p = vis[v]; if (!p) throw new Error('vine ' + v + ' has no free spot'); await tapAt(...G().toCss(...p)); await wait(150); }
