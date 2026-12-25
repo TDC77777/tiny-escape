@@ -10,7 +10,7 @@ export const setSel = i => { sel = i; }, setView = v => { view = v; };
 
 // ---------- the save: one per room
 export const S = {}, F = () => S.f, has = i => S.inv.includes(i);
-const fresh = r => ({ f: {}, inv: [], got: {}, toots: 0, burps: 0, hints: 0, secs: 0, seen: {}, ...structuredClone(r.fresh || {}) });
+const fresh = r => ({ f: {}, inv: [], got: {}, toots: 0, burps: 0, hints: 0, secs: 0, seen: {}, ...(typeof r.fresh === 'function' ? r.fresh() : structuredClone(r.fresh || {})) });   // a room can deal new numbers for every game
 export const key = r => r.key || 'toot-room-' + r.id;
 export const setS = s => { for (const k in S) delete S[k]; Object.assign(S, s); };
 export const reset = () => { setS(fresh(room)); hintAt = -1; };

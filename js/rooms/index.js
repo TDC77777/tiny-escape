@@ -2,4 +2,5 @@
 export const ROOMS = [
   { id: 'hut', key: 'toot-and-trouble-1', name: 'The Witch’s Hut', open: () => import('./hut.js') },
   { id: 'loo', name: 'The Loo of Doom', open: () => import('./loo.js') },
+  { id: 'crypt', name: 'Rest in Peas', open: () => import('./crypt.js') },
 ];
