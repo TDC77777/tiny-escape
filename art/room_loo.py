@@ -222,7 +222,7 @@ CAMS = {
  'hamper': ((-.75, -1.15, 1.1), 18, 12, 2.3, ('gus_stuck', 'undies', 'scales')),
  'quibble':((2.6, 1.5, 1.35), 90, 8, 2.1, ('quibble',)),
  'door':   ((3.2, -.6, 1.7), 90, 5, 2.5, ()),
- 'out':    ((2.4, -.6, 1.25), 90, 9, 4.3, ('door', 'scales', 'hamper', 'gus_stuck', 'undies')),
+ 'out':    ((2.4, -.6, 1.25), 90, 9, 4.3, ('door', 'scales', 'hamper', 'gus_stuck', 'undies', 'tub', 'bathwater', 'ducky', 'curtain', 'showerhat', 'quibble', 'otter0', 'otter1', 'otter2', 'otter3', 'otter4')),
 }
 FL = [W3('N', -1.13, .95, .5), W3('N', .43, .95, .44), W3('S', CX-.42, .22, 3.1)]
 OVER_PTS = dict(flames=FL, bowl=W3('N', -.35, .78, .8), tub=W3('W', -.4, .82, 1.0), gus=(HAMP[0], HAMP[1], 1.6), gus2=(2.62, 2.5, 1.5), bum=(2.4, 2.5, .7), quib=W3('E', -1.2, 1.1, 1.35))
@@ -237,7 +237,7 @@ def close(v, b):
     if v == 'toilet': b.full(v); b.swap(v, 'noplunger', ['-plunger'], ['plunger']); b.pts(v, bowl=P(-.35, .78, .78), bowlx=P(-.35+.3, .78, .78), nose=P(-.35, .4, 1.24), flames=FL[:2], chain=P(.37, .2, 1.2)); b.rects(v, toilet='toilet', plunger='plunger')
     if v == 'roll': b.full(v); b.pts(v, a=P(1.02-.18, .4, 1.33), b=P(1.02+.18, .4, 1.33), spare=P(.98, .3, .2)); b.rects(v, roll='roll')
     if v == 'pipes': b.full(v); b.swap(v, 'off', ['-cover'], ['cover'], 6); b.pts(v, a=P(PX-2*PW_, .1, PZ+2*PW_), b=P(PX+2*PW_, .1, PZ-2*PW_), keyhole=P(PX, .2, PZ+.1)); b.rects(v, board='board')
-    if v == 'horn': b.full(v); b.swap(v, 'off', ['-cover'], ['cover'], 6); b.pts(v, mouth=P(PX-1.5*PW_+.5, .62, .9), feet=(2.55, 2.55, 0), top=(2.55, 2.55, 1.9), valve=P(PX+.55, .2, 1.3)); b.rects(v, board='board', horn='horn')
+    if v == 'horn': b.full(v); b.swap(v, 'off', ['-cover'], ['cover'], 6); b.pts(v, mouth=P(PX-1.5*PW_+.5, .62, .9), feet=(2.55, 2.55, 0), top=(2.55, 2.55, 1.9), valve=P(PX+.55, .2, 1.3), a=P(PX-2*PW_, .1, PZ+2*PW_), b=P(PX+2*PW_, .1, PZ-2*PW_)); b.rects(v, board='board', horn='horn')
     if v == 'tub':
         b.full(v); b.cut(v, 'front', ['tub']); b.pts(v, w=[P(x, d, .8, 'W') for x, d in ((-1.35, .78), (-.85, .62), (-.38, .8), (.05, .62), (-1.05, 1.02))], foot=[P(x, d, .5, 'W') for x, d in ((-1.35, .78), (-.85, .62), (-.38, .8), (.05, .62), (-1.05, 1.02))], one=P(-.85, .62, 1.5, 'W'), duck=P(-.6, 1.12, .8, 'W')); b.rects(v, tub='tub')
     if v == 'shower': b.full(v); b.swap(v, 'open', ['curtain_open', '-curtain', '-showerhat', 'mildew_bath'], ['curtain', 'mildew_bath', 'showerhat', 'curtain_open'], 10); b.pts(v, mouth=P(1.05, 1.3, 2.0, 'W'), hat=P(1.1, .8, 3.4, 'W')); b.rects(v, curtain='curtain')
