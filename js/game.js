@@ -326,7 +326,7 @@ function finale() {
 }
 const gasOut = n => { const d = pt('out', 'door'); gas(d[0], d[1], { n, dx: .9, dy: .1, power: 620, size: 80, spread: .5, life: 2.6 }); };
 function winCard() {
-  const m = Math.floor(S.secs / 60), s = Math.floor(S.secs % 60); $('win').innerHTML = `<h1>You escaped!</h1><p>The Door has fainted. Madam Mildew is thrilled: “THAT’S my apprentice!”</p><dl><div><dt>Time</dt><dd>${m}:${String(s).padStart(2, '0')}</dd></div><div><dt>Toots tooted</dt><dd>${S.toots}</dd></div><div><dt>Hints</dt><dd>${S.hints}</dd></div></dl><p class="tip">Tap the hut. Go on.</p><button id="again">Play again</button>`; $('win').classList.add('on'); $('again').onclick = () => { sfx.tap(); start(true); };
+  const m = Math.floor(S.secs / 60), s = Math.floor(S.secs % 60); $('win').innerHTML = `<h1>You escaped!</h1><p>The Door has fainted. Madam Mildew is thrilled: “THAT’S my apprentice!”</p><dl><div><dt>Time</dt><dd>${m}:${String(s).padStart(2, '0')}</dd></div><div><dt>Toots tooted</dt><dd>${S.toots}</dd></div><div><dt>Hints</dt><dd>${S.hints}</dd></div></dl><p class="tip">Tap the hut. Go on.</p><button id="again">Play again</button>`; $('win').classList.add('on'); fit(); spots(); $('again').onclick = () => { sfx.tap(); start(true); };
 }
 
 // ---------- moving around
@@ -419,7 +419,7 @@ function drawOut() {
   const e = X.end || { hop: 0 }; e.hop = Math.max(0, (e.hop || 0) - .035); const h = Math.sin(e.hop * Math.PI) * 34, won = view === 'out', bob = Math.sin(T * 1.1) * 5; cx.save(); cx.translate(0, -h + bob); const sq = 1 + (h ? .02 : 0); pic('out'); if (won) pic('out__open', ...xywh('out', 'open')); cx.restore();
   if (Math.random() < .03) { const c = pt('out', 'chimney'); add({ k: PUFF, x: c[0] + R(-10, 10), y: c[1], vy: -80, vx: 26, r: 18, gr: 24, life: 2.8, a: .75, rot: R(0, 6) }); }
   if (won) {
-    if (Math.random() < .12) gasOut(1); const y = pt('out', 'yard'), t = T - e.t, u = Math.min(1, Math.max(0, (t - 1.3) / 2.2)), d = pt('out', 'door'), gx = d[0] + (y[0] - 60 - d[0]) * u, gy = d[1] + 60 + (y[1] + 30 - d[1] - 60) * u, i = img.gusB__g0, k = (.4 + .32 * u) * i.width * .62;
+    if (Math.random() < (T - e.t < 4 ? .12 : .035)) gasOut(1); const y = pt('out', 'yard'), t = T - e.t, u = Math.min(1, Math.max(0, (t - 1.3) / 2.2)), d = pt('out', 'door'), gx = d[0] + (y[0] - 60 - d[0]) * u, gy = d[1] + 60 + (y[1] + 30 - d[1] - 60) * u, i = img.gusB__g0, k = (.4 + .32 * u) * i.width * .62;
     if (u > 0) { cx.save(); cx.globalAlpha *= Math.min(1, u * 6); cx.translate(gx, gy); cx.rotate(Math.sin(t * 10) * .06 * (u < 1 ? 1 : 0)); const kh = k * i.height / i.width; cx.drawImage(i, -k / 2, -kh - (u < 1 ? Math.abs(Math.sin(t * 10)) * 12 : 0), k, kh); cx.restore(); }
     if (t > 1.6) { const a = (t - 1.6) * .85, x = 540 + Math.cos(a - 2.6) * 620, z = Math.sin(a - 2.6), yy = 300 + Math.sin(a * 2.1) * 46 + z * 60, s = .74 + z * .2, w = 520 * s, fl = Math.sin(a - 2.6) > 0 ? -1 : 1; cx.save(); cx.translate(x, yy); cx.scale(fl, 1); cx.rotate(Math.sin(a * 3) * .08); cx.drawImage(img.fly, -w / 2, -w * .69, w, w * 1500 / 1080); cx.restore(); if (Math.random() < .3) add({ k: PUFF, x: x - fl * w * .45, y: yy + 10, r: 14, gr: 30, life: 1.3, vx: -fl * 40, vy: 10, a: .7, rot: R(0, 6) }); }
   }
@@ -453,6 +453,7 @@ function frame(now) {
 }
 function fit() {
   const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0, st = $('safe').getBoundingClientRect(), close = !!VIEWS[view], title = view === 'title', tall = innerHeight > innerWidth * 1.2;
+  if (view === 'out') { const c = $('win'), on = c.classList.contains('on') && tall; return resize(st.top + 8, on ? c.offsetHeight + 34 : 20, 1.12, 1080); }
   resize(title ? st.top + innerHeight * (tall ? .2 : .1) : st.top + (tall ? 58 : 10), innerHeight - st.bottom + (title ? innerHeight * (tall ? .2 : .06) : close || view[0] === 'o' && view !== 'out' ? 84 : 20), close ? 1.05 : title || view === 'out' ? 1.12 : 1.13, close || title || view === 'out' ? PH : 1120);
 }
 addEventListener('resize', () => { fit(); spots(); }); addEventListener('orientationchange', () => setTimeout(() => { fit(); spots(); }, 250));
