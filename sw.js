@@ -1,5 +1,5 @@
 // Made by tools/stamp.mjs. Do not edit sw.js by hand.
-const VERSION = '7b2a0878bad1', CACHE = 'toot-' + VERSION;
+const VERSION = '314fcd1eb3e4', CACHE = 'toot-' + VERSION;
 const FILES = [["./","fe1e1d07"],
   ["art/basket.webp","c2bc9fd8"],
   ["art/basket__log.webp","4406b353"],
@@ -551,7 +551,7 @@ const FILES = [["./","fe1e1d07"],
   ["js/rooms/crypt.js","675631d0"],
   ["js/rooms/crypt.scenes.js","ee7e926c"],
   ["js/rooms/crypt.words.js","acb18d06"],
-  ["js/rooms/diner.js","012eada5"],
+  ["js/rooms/diner.js","8577e945"],
   ["js/rooms/diner.scenes.js","cdbffba7"],
   ["js/rooms/diner.words.js","e1df5cc1"],
   ["js/rooms/green.js","06c8ca44"],
