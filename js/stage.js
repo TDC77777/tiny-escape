@@ -12,7 +12,7 @@ export function loadAll(names, onStep) {
     const i = new Image(); let tries = 0;
     i.onload = () => { img[n] = i; onStep(++done / names.length); ok(); };
     i.onerror = () => { if (tries++ < 3) setTimeout(() => { i.src = `art/${n}.webp?r=${tries}`; }, 400 * tries); else bad(new Error(n)); };
-    i.src = `art/${n}.webp`;
+    i.src = self.ART?.[n] || `art/${n}.webp`;   // ART: pictures carried inside a single-file copy
   });
   const q = names.slice(); const run = async () => { while (q.length) await one(q.shift()); };
   return Promise.all(Array.from({ length: 6 }, run));

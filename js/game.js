@@ -453,7 +453,7 @@ function frame(now) {
 }
 function fit() {
   const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0, st = $('safe').getBoundingClientRect(), close = !!VIEWS[view], title = view === 'title', tall = innerHeight > innerWidth * 1.2;
-  resize(title ? st.top + innerHeight * (tall ? .2 : .1) : st.top + (tall ? 58 : 10), innerHeight - st.bottom + (title ? innerHeight * (tall ? .2 : .06) : close || view[0] === 'o' && view !== 'out' ? 84 : 20), close ? 1.05 : title || view === 'out' ? 1.12 : 1.06);
+  resize(title ? st.top + innerHeight * (tall ? .2 : .1) : st.top + (tall ? 58 : 10), innerHeight - st.bottom + (title ? innerHeight * (tall ? .2 : .06) : close || view[0] === 'o' && view !== 'out' ? 84 : 20), close ? 1.05 : title || view === 'out' ? 1.12 : 1.13);
 }
 addEventListener('resize', () => { fit(); spots(); }); addEventListener('orientationchange', () => setTimeout(() => { fit(); spots(); }, 250));
 document.addEventListener('visibilitychange', () => { suspend(document.hidden); if (document.hidden && view !== 'title') save(); }); addEventListener('pagehide', () => { if (view !== 'title') save(); });
@@ -486,7 +486,7 @@ async function boot() {
   document.title = TITLE; fit(); const items = Object.keys(ITEMS).filter(i => !/half|drawing/.test(i)), names = ['out', 'out__open', 'fly', 'icon'];
   for (const v in META) { if (v !== 'out') { names.push(v); if (META[v].glow) names.push(v + '__glow'); for (const k of ['cut', 'swap']) for (const n in META[v][k] || {}) names.push(`${v}__${n}`); } } for (let q = 0; q < 4; q++) for (let j = 1; j < 8; j++) names.push(`spin${q}${j}`); for (const i of items) names.push('item_' + i);
   try { await loadAll([...new Set(names)], p => { $('load').style.setProperty('--p', p); }); } catch (e) { $('load').outerHTML = '<button id="retry">Couldn’t load everything. Try again</button>'; $('retry').onclick = () => location.reload(); return; }
-  for (const i of items) pics[i] = img['item_' + i].src; pics.gusicon = img.icon.src; pics.toad = 'art/music__toad3.webp'; paperPics(); img.gusB__g0.decode && await Promise.allSettled(['o0', 'o1', 'o2', 'o3'].map(n => img[n].decode()));
+  for (const i of items) pics[i] = img['item_' + i].src; pics.gusicon = img.icon.src; pics.toad = img.music__toad3.src; paperPics(); img.gusB__g0.decode && await Promise.allSettled(['o0', 'o1', 'o2', 'o3'].map(n => img[n].decode()));
   const s = load(); if (s && s.seen.intro && !s.f.won) S = s; const cont = S.seen.intro; document.body.classList.add('ready'); $('play').textContent = cont ? 'Keep going' : 'Play'; if (cont) $('new').hidden = false;
   $('play').onclick = () => { unlock(); sfx.pop(); fart('small'); setTimeout(() => start(false), 250); }; $('new').onclick = () => { unlock(); start(true); }; $('back').onclick = back; $('hint').onclick = () => { unlock(); if (!busy) { sfx.tap(); hint(hintAt < 0 ? undefined : false); } }; $('menu').onclick = $('menu2').onclick = () => { unlock(); if (!busy) menu(); }; $('mute').onclick = () => { unlock(); mute(!muted()); };
   $('left').onclick = () => { unlock(); turn(-1); }; $('right').onclick = () => { unlock(); turn(1); }; $('x').onclick = closeBox; $('veil').onclick = e => { if (e.target === $('veil')) closeBox(); }; document.body.classList.toggle('muted', muted()); setMuted(muted()); chrome();
